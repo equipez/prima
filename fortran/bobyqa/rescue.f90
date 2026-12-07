@@ -18,7 +18,7 @@ module rescue_mod
 !
 ! Started: February 2022
 !
-! Last Modified: Thu 14 Aug 2025 07:34:53 AM CST
+! Last Modified: Mon 07 Dec 2026 04:11:30 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -380,12 +380,12 @@ do iter = 1, maxiter
     vlag(1:npt) = matprod(zmat, matprod(wmv(1:npt), zmat)) + matprod(wmv(npt + 1:npt + n), bmat(:, 1:npt))
     vlag(npt + 1:npt + n) = matprod(bmat, wmv(1:npt + n))
 
-    ! Now calculate BETA. According to (4.12) of the NEWUOA paper (also (4.10) of the BOBYQA paper),
+    ! Now calculate BETA. According to (4.12) of the NEWUOA paper (also (4.11) of the BOBYQA paper),
     ! BETA = HALF*||XNEW - XOPT||^4 - WMV'*H*WMV. To calculate WMX'*H*WMV, note that
-    ! WMV'*H*WMV = WMV' * [Z*Z', B2^T; B1, B2] * WMV with Z = ZMAT, B1 = BMAT(:, 1:NPT), and
-    ! B2 = BMAT(:, NPT+1:NPT+N). Denoting W1 = WMV(1:NPT) and W2 = WMV(NPT+1:NPT+N), we then have
-    ! WMV'*H*WMV = ||W1'*Z||^2 + 2*W1'*B1*W2 + W1'*B2*W2 = ||W1'*Z||^2 + W1'(B1*W2 + [B1, B2]*WMV).
-    bsum = inprod(wmv(1:n), matprod(bmat(:, 1:npt), wmv(1:npt)) + matprod(bmat, wmv))
+    ! WMV'*H*WMV = WMV' * [Z*Z', B1^T; B1, B2] * WMV with Z = ZMAT, B1 = BMAT(:, 1:NPT), and
+    ! B2 = BMAT(:, NPT+1:NPT+N). Denoting W1 = WMV(1:NPT) and W2 = WMV(NPT+1:NPT+N), we have
+    ! WMV'*H*WMV = ||W1'*Z||^2 + 2*W2'*B1*W1 + W2'*B2*W2 = ||W1'*Z||^2 + W2'(B1*W1 + BMAT*WMV).
+    bsum = inprod(wmv(npt+1:npt+n), matprod(bmat(:, 1:npt), wmv(1:npt)) + matprod(bmat, wmv))
     beta = HALF * sum(xpt(:, korig)**2)**2 - sum(matprod(wmv(1:npt), zmat)**2) - bsum
 
     ! Finally, set VLAG(KOPT) to the correct value.
