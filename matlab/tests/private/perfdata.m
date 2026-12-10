@@ -171,6 +171,8 @@ try
 catch
     summary_file = epsname;
 end
+% Assert that the summary file exists.
+assert(exist(summary_file, 'file') == 2, 'Fail to generate the summary file %s', summary_file);
 fprintf('\nSummary for problem type %s with test feature %s:\n\n%s\n\n', options.type, test_feature, summary_file);
 
 

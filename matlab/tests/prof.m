@@ -90,9 +90,25 @@ for ipt = 1 : length(prob_types)
     for iout = 1 : length(output)
         inputfiles = [inputfiles, ' ', output{iout}.(ptype)];
     end
-    system(['bash ', fullfile(mfiledir, 'private', 'compdf'), ' ', inputfiles, ' -o ', outputfile]);
+    inputfiles = strtrim(inputfiles);
+
+    % List the summary files to be merged. Raise an error if any of them does not exist.
+    fprintf('\nSummary files for problem type %s:\n', ptype);
+    inputf = strsplit(inputfiles, ' ');
+    for iin = 1 : length(inputf)
+        if exist(inputf{iin}, 'file')
+            fprintf('%s\n', inputf{iin});
+        else
+            error('The summary file %s does not exist.', inputf{iin});
+        end
+    end
+
+    % Merge the summary files into one summary file for the problem type `ptype`.
+    status = system(['bash ', fullfile(mfiledir, 'private', 'compdf'), ' ', inputfiles, ' -o ', outputfile]);
+    assert(status == 0, 'Fail to merge the summary files for problem type %s', ptype);
+    assert(exist(outputfile, 'file') == 2, 'Fail to generate the summary file %s', outputfile);
     outputfiles.(ptype) = outputfile;
-    fprintf('\nSummary for problem type %s:\n\n%s\n\n', ptype, outputfile);
+    fprintf('\nMerged summary for problem type %s:\n\n%s\n\n', ptype, outputfile);
 end
 
 toc(timerVal);  % Use `timerVal` to specify which call of `tic` we are comparing with.
