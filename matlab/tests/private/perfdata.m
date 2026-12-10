@@ -157,6 +157,13 @@ figname = strcat(stamp, '.', 'summary', '.', feature_and_time);
 epsname = fullfile(outdir, strcat(figname,'.eps'));
 set(gcf,'position',[0, 0, 4600, 920]);
 saveas(hfig, epsname, 'epsc2');
+% Assert that the eps file exists.
+assert(exist(epsname, 'file') == 2, 'Fail to generate the eps file %s', epsname);
+% Convert the eps to pdf.
+pdfname = fullfile(outdir, strcat(figname,'.pdf'));
+saveas(hfig, pdfname, 'pdf');
+% Assert that the pdf file exists.
+assert(exist(pdfname, 'file') == 2, 'Fail to generate the pdf file %s', pdfname);
 
 % Close the figure to release the memory associated with it. This is important if memory is limited,
 % e.g., when we run the tests on GitHub Actions with GitHub-hosted runners. Without doing this, the
@@ -164,15 +171,8 @@ saveas(hfig, epsname, 'epsc2');
 % R2025a.
 close(hfig);
 
-% Try converting the eps to pdf.
-try
-    system(['epstopdf ',epsname]);
-    summary_file = fullfile(outdir, strcat(figname,'.pdf'));
-catch
-    summary_file = epsname;
-end
-% Assert that the summary file exists.
-assert(exist(summary_file, 'file') == 2, 'Fail to generate the summary file %s', summary_file);
+% Define the output variable `summary_file` to be the name of the summary pdf file.
+summary_file = pdfname;
 fprintf('\nSummary for problem type %s with test feature %s:\n\n%s\n\n', options.type, test_feature, summary_file);
 
 
