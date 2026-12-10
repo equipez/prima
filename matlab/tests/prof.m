@@ -92,12 +92,16 @@ for ipt = 1 : length(prob_types)
     end
     inputfiles = strtrim(inputfiles);
 
-    % List the summary files to be merged. Raise an error if any of them does not exist.
+    % List the summary files to be merged. Raise an error if any of them does not exist or is not
+    % a pdf file (it is an eps file if epstopdf is not installed or fails).
     fprintf('\nSummary files for problem type %s:\n', ptype);
     inputf = strsplit(inputfiles, ' ');
     for iin = 1 : length(inputf)
         if exist(inputf{iin}, 'file')
             fprintf('%s\n', inputf{iin});
+            if ~strcmpi(inputf{iin}(end-3:end), '.pdf')
+                error('The summary file %s is not a pdf file.', inputf{iin});
+            end
         else
             error('The summary file %s does not exist.', inputf{iin});
         end
