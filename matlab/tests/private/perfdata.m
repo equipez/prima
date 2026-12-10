@@ -167,10 +167,10 @@ assert(exist(epsname, 'file') == 2, 'Fail to generate the eps file %s', epsname)
 close(hfig);
 
 % Try converting the eps to pdf.
-try
-    system(['epstopdf ',epsname]);
+status = system(['epstopdf ',epsname]);
+if status == 0
     summary_file = fullfile(outdir, strcat(figname,'.pdf'));
-catch
+else
     summary_file = epsname;
 end
 % Assert that the summary file exists.
