@@ -13,7 +13,7 @@ module memory_mod
 !
 ! Started: July 2020
 !
-! Last Modified: Wednesday, February 28, 2024 AM12:20:23
+! Last Modified: Thu 10 Dec 2026 12:50:35 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -144,18 +144,19 @@ call validate(n >= 0, 'N >= 0', srname)
 ! object that is an actual argument associated with an INTENT(OUT) ALLOCATABLE dummy argument is
 ! deallocated. So the following line is unnecessary since F2003 as X is INTENT(OUT):
 ! !if (allocated(x)) deallocate (x)
-! Allocate memory for X. Initialize X to a compiler-independent strange value.
+! Allocate memory for X.
 allocate (x(1:n), stat=alloc_status)
-x = -huge(x)  ! Costly if X is of a large size.
-! N.B.: Do not write ALLOCATE (X(1:N), STAT=ALLOC_STATUS, SOURCE=-HUGE(X)), because
-! 1. It is invalid to put X in the SOURCE specifier when it is being allocated;
-! 2. Absoft does not support the SOURCE keyword as of 2022.
 
-! Postconditions (checked even not debugging)
+! Validations (checked even not debugging)
 call validate(alloc_status == 0, 'Memory allocation succeeds (ALLOC_STATUS == 0)', srname)
 call validate(allocated(x), 'X is allocated', srname)
 call validate(size(x) == n, 'SIZE(X) == N', srname)
 call validate(lbound(x, 1) == 1 .and. ubound(x, 1) == n, 'LBOUND(X, 1) == 1, UBOUND(X, 1) == N', srname)
+
+! Initialize X to a compiler-independent strange value.
+! N.B.: Do not write ALLOCATE (X(1:N), STAT=ALLOC_STATUS, SOURCE=-HUGE(X)), because some compilers
+! (e.g., ifx) may reject to put X in the SOURCE specifier when it is being allocated.
+x = -huge(x)  ! Costly if X is of a large size.
 end subroutine alloc_rvector_sp
 
 
@@ -181,16 +182,20 @@ character(len=*), parameter :: srname = 'ALLOC_RMATRIX_SP'
 call validate(m >= 0 .and. n >= 0, 'M >= 0, N >= 0', srname)
 
 !if (allocated(x)) deallocate (x)  ! Unnecessary in F03 since X is INTENT(OUT)
-! Allocate memory for X. Initialize X to a compiler-independent strange value.
-allocate (x(1:m, 1:n), stat=alloc_status)  ! Absoft does not support the SOURCE keyword as of 2022.
-x = -huge(x)  ! Costly if X is of a large size.
+! Allocate memory for X.
+allocate (x(1:m, 1:n), stat=alloc_status)
 
-! Postconditions (checked even not debugging)
+! Validations (checked even not debugging)
 call validate(alloc_status == 0, 'Memory allocation succeeds (ALLOC_STATUS == 0)', srname)
 call validate(allocated(x), 'X is allocated', srname)
 call validate(size(x, 1) == m .and. size(x, 2) == n, 'SIZE(X) == [M, N]', srname)
 call validate(lbound(x, 1) == 1 .and. ubound(x, 1) == m, 'LBOUND(X, 1) == 1, UBOUND(X, 1) == M', srname)
 call validate(lbound(x, 2) == 1 .and. ubound(x, 2) == n, 'LBOUND(X, 2) == 1, UBOUND(X, 2) == N', srname)
+
+! Initialize X to a compiler-independent strange value.
+! N.B.: Do not write ALLOCATE (X(1:M, 1:N), STAT=ALLOC_STATUS, SOURCE=-HUGE(X)), because some
+! compilers (e.g., ifx) may reject to put X in the SOURCE specifier when it is being allocated.
+x = -huge(x)  ! Costly if X is of a large size.
 end subroutine alloc_rmatrix_sp
 
 
@@ -215,19 +220,20 @@ character(len=*), parameter :: srname = 'ALLOC_RVECTOR_DP'
 ! Preconditions (checked even not debugging)
 call validate(n >= 0, 'N >= 0', srname)
 
-! According to the Fortran 2003 standard, when a procedure is invoked, any allocated ALLOCATABLE
-! object that is an actual argument associated with an INTENT(OUT) ALLOCATABLE dummy argument is
-! deallocated. So the following line is unnecessary since F2003 as X is INTENT(OUT):
-! !if (allocated(x)) deallocate (x)
-! Allocate memory for X. Initialize X to a compiler-independent strange value.
-allocate (x(1:n), stat=alloc_status)  ! Absoft does not support the SOURCE keyword as of 2022.
-x = -huge(x)  ! Costly if X is of a large size.
+!if (allocated(x)) deallocate (x)  ! Unnecessary in F03 since X is INTENT(OUT)
+! Allocate memory for X.
+allocate (x(1:n), stat=alloc_status)
 
-! Postconditions (checked even not debugging)
+! Validations (checked even not debugging)
 call validate(alloc_status == 0, 'Memory allocation succeeds (ALLOC_STATUS == 0)', srname)
 call validate(allocated(x), 'X is allocated', srname)
 call validate(size(x) == n, 'SIZE(X) == N', srname)
 call validate(lbound(x, 1) == 1 .and. ubound(x, 1) == n, 'LBOUND(X, 1) == 1, UBOUND(X, 1) == N', srname)
+
+! Initialize X to a compiler-independent strange value.
+! N.B.: Do not write ALLOCATE (X(1:N), STAT=ALLOC_STATUS, SOURCE=-HUGE(X)), because some compilers
+! (e.g., ifx) may reject to put X in the SOURCE specifier when it is being allocated.
+x = -huge(x)  ! Costly if X is of a large size.
 end subroutine alloc_rvector_dp
 
 
@@ -253,16 +259,20 @@ character(len=*), parameter :: srname = 'ALLOC_RMATRIX_DP'
 call validate(m >= 0 .and. n >= 0, 'M >= 0, N >= 0', srname)
 
 !if (allocated(x)) deallocate (x)  ! Unnecessary in F03 since X is INTENT(OUT)
-! Allocate memory for X. Initialize X to a compiler-independent strange value.
-allocate (x(1:m, 1:n), stat=alloc_status)  ! Absoft does not support the SOURCE keyword as of 2022.
-x = -huge(x)  ! Costly if X is of a large size.
+! Allocate memory for X.
+allocate (x(1:m, 1:n), stat=alloc_status)
 
-! Postconditions (checked even not debugging)
+! Validations (checked even not debugging)
 call validate(alloc_status == 0, 'Memory allocation succeeds (ALLOC_STATUS == 0)', srname)
 call validate(allocated(x), 'X is allocated', srname)
 call validate(size(x, 1) == m .and. size(x, 2) == n, 'SIZE(X) == [M, N]', srname)
 call validate(lbound(x, 1) == 1 .and. ubound(x, 1) == m, 'LBOUND(X, 1) == 1, UBOUND(X, 1) == M', srname)
 call validate(lbound(x, 2) == 1 .and. ubound(x, 2) == n, 'LBOUND(X, 2) == 1, UBOUND(X, 2) == N', srname)
+
+! Initialize X to a compiler-independent strange value.
+! N.B.: Do not write ALLOCATE (X(1:M, 1:N), STAT=ALLOC_STATUS, SOURCE=-HUGE(X)), because some
+! compilers (e.g., ifx) may reject to put X in the SOURCE specifier when it is being allocated.
+x = -huge(x)  ! Costly if X is of a large size.
 end subroutine alloc_rmatrix_dp
 
 
@@ -289,19 +299,20 @@ character(len=*), parameter :: srname = 'ALLOC_RVECTOR_HP'
 ! Preconditions (checked even not debugging)
 call validate(n >= 0, 'N >= 0', srname)
 
-! According to the Fortran 2003 standard, when a procedure is invoked, any allocated ALLOCATABLE
-! object that is an actual argument associated with an INTENT(OUT) ALLOCATABLE dummy argument is
-! deallocated. So the following line is unnecessary since F2003 as X is INTENT(OUT):
-! !if (allocated(x)) deallocate (x)
-! Allocate memory for X. Initialize X to a compiler-independent strange value.
-allocate (x(1:n), stat=alloc_status)  ! Absoft does not support the SOURCE keyword as of 2022.
-x = -huge(x)  ! Costly if X is of a large size.
+!if (allocated(x)) deallocate (x)  ! Unnecessary in F03 since X is INTENT(OUT)
+! Allocate memory for X.
+allocate (x(1:n), stat=alloc_status)
 
-! Postconditions (checked even not debugging)
+! Validations (checked even not debugging)
 call validate(alloc_status == 0, 'Memory allocation succeeds (ALLOC_STATUS == 0)', srname)
 call validate(allocated(x), 'X is allocated', srname)
 call validate(size(x) == n, 'SIZE(X) == N', srname)
 call validate(lbound(x, 1) == 1 .and. ubound(x, 1) == n, 'LBOUND(X, 1) == 1, UBOUND(X, 1) == N', srname)
+
+! Initialize X to a compiler-independent strange value.
+! N.B.: Do not write ALLOCATE (X(1:N), STAT=ALLOC_STATUS, SOURCE=-HUGE(X)), because some compilers
+! (e.g., ifx) may reject to put X in the SOURCE specifier when it is being allocated.
+x = -huge(x)  ! Costly if X is of a large size.
 end subroutine alloc_rvector_hp
 
 
@@ -326,17 +337,21 @@ character(len=*), parameter :: srname = 'ALLOC_RMATRIX_HP'
 ! Preconditions (checked even not debugging)
 call validate(m >= 0 .and. n >= 0, 'M >= 0, N >= 0', srname)
 
-! !if (allocated(x)) deallocate (x)  ! Unnecessary in F03 since X is INTENT(OUT)
-! Allocate memory for X. Initialize X to a compiler-independent strange value.
-allocate (x(1:m, 1:n), stat=alloc_status)  ! Absoft does not support the SOURCE keyword as of 2022.
-x = -huge(x)  ! Costly if X is of a large size.
+!if (allocated(x)) deallocate (x)  ! Unnecessary in F03 since X is INTENT(OUT)
+! Allocate memory for X.
+allocate (x(1:m, 1:n), stat=alloc_status)
 
-! Postconditions (checked even not debugging)
+! Validations (checked even not debugging)
 call validate(alloc_status == 0, 'Memory allocation succeeds (ALLOC_STATUS == 0)', srname)
 call validate(allocated(x), 'X is allocated', srname)
 call validate(size(x, 1) == m .and. size(x, 2) == n, 'SIZE(X) == [M, N]', srname)
 call validate(lbound(x, 1) == 1 .and. ubound(x, 1) == m, 'LBOUND(X, 1) == 1, UBOUND(X, 1) == M', srname)
 call validate(lbound(x, 2) == 1 .and. ubound(x, 2) == n, 'LBOUND(X, 2) == 1, UBOUND(X, 2) == N', srname)
+
+! Initialize X to a compiler-independent strange value.
+! N.B.: Do not write ALLOCATE (X(1:M, 1:N), STAT=ALLOC_STATUS, SOURCE=-HUGE(X)), because some
+! compilers (e.g., ifx) may reject to put X in the SOURCE specifier when it is being allocated.
+x = -huge(x)  ! Costly if X is of a large size.
 end subroutine alloc_rmatrix_hp
 
 #endif
@@ -365,19 +380,20 @@ character(len=*), parameter :: srname = 'ALLOC_RVECTOR_QP'
 ! Preconditions (checked even not debugging)
 call validate(n >= 0, 'N >= 0', srname)
 
-! According to the Fortran 2003 standard, when a procedure is invoked, any allocated ALLOCATABLE
-! object that is an actual argument associated with an INTENT(OUT) ALLOCATABLE dummy argument is
-! deallocated. So the following line is unnecessary since F2003 as X is INTENT(OUT):
-! !if (allocated(x)) deallocate (x)
-! Allocate memory for X. Initialize X to a compiler-independent strange value.
-allocate (x(1:n), stat=alloc_status)  ! Absoft does not support the SOURCE keyword as of 2022.
-x = -huge(x)  ! Costly if X is of a large size.
+!if (allocated(x)) deallocate (x)  ! Unnecessary in F03 since X is INTENT(OUT)
+! Allocate memory for X.
+allocate (x(1:n), stat=alloc_status)
 
-! Postconditions (checked even not debugging)
+! Validations (checked even not debugging)
 call validate(alloc_status == 0, 'Memory allocation succeeds (ALLOC_STATUS == 0)', srname)
 call validate(allocated(x), 'X is allocated', srname)
 call validate(size(x) == n, 'SIZE(X) == N', srname)
 call validate(lbound(x, 1) == 1 .and. ubound(x, 1) == n, 'LBOUND(X, 1) == 1, UBOUND(X, 1) == N', srname)
+
+! Initialize X to a compiler-independent strange value.
+! N.B.: Do not write ALLOCATE (X(1:N), STAT=ALLOC_STATUS, SOURCE=-HUGE(X)), because some compilers
+! (e.g., ifx) may reject to put X in the SOURCE specifier when it is being allocated.
+x = -huge(x)  ! Costly if X is of a large size.
 end subroutine alloc_rvector_qp
 
 
@@ -402,17 +418,21 @@ character(len=*), parameter :: srname = 'ALLOC_RMATRIX_QP'
 ! Preconditions (checked even not debugging)
 call validate(m >= 0 .and. n >= 0, 'M >= 0, N >= 0', srname)
 
-! !if (allocated(x)) deallocate (x)  ! Unnecessary in F03 since X is INTENT(OUT)
-! Allocate memory for X. Initialize X to a compiler-independent strange value.
-allocate (x(1:m, 1:n), stat=alloc_status)  ! Absoft does not support the SOURCE keyword as of 2022.
-x = -huge(x)  ! Costly if X is of a large size.
+!if (allocated(x)) deallocate (x)  ! Unnecessary in F03 since X is INTENT(OUT)
+! Allocate memory for X.
+allocate (x(1:m, 1:n), stat=alloc_status)
 
-! Postconditions (checked even not debugging)
+! Validations (checked even not debugging)
 call validate(alloc_status == 0, 'Memory allocation succeeds (ALLOC_STATUS == 0)', srname)
 call validate(allocated(x), 'X is allocated', srname)
 call validate(size(x, 1) == m .and. size(x, 2) == n, 'SIZE(X) == [M, N]', srname)
 call validate(lbound(x, 1) == 1 .and. ubound(x, 1) == m, 'LBOUND(X, 1) == 1, UBOUND(X, 1) == M', srname)
 call validate(lbound(x, 2) == 1 .and. ubound(x, 2) == n, 'LBOUND(X, 2) == 1, UBOUND(X, 2) == N', srname)
+
+! Initialize X to a compiler-independent strange value.
+! N.B.: Do not write ALLOCATE (X(1:M, 1:N), STAT=ALLOC_STATUS, SOURCE=-HUGE(X)), because some
+! compilers (e.g., ifx) may reject to put X in the SOURCE specifier when it is being allocated.
+x = -huge(x)  ! Costly if X is of a large size.
 end subroutine alloc_rmatrix_qp
 
 #endif
@@ -439,16 +459,18 @@ character(len=*), parameter :: srname = 'ALLOC_LVECTOR'
 ! Preconditions (checked even not debugging)
 call validate(n >= 0, 'N >= 0', srname)
 
-! !if (allocated(x)) deallocate (x)  ! Unnecessary in F03 since X is INTENT(OUT)
-! Allocate memory for X. Initialize X to a compiler-independent value.
-allocate (x(1:n), stat=alloc_status)  ! Absoft does not support the SOURCE keyword as of 2022.
-x = .false.  ! Costly if X is of a large size.
+!if (allocated(x)) deallocate (x)  ! Unnecessary in F03 since X is INTENT(OUT)
+! Allocate memory for X.
+allocate (x(1:n), stat=alloc_status)
 
-! Postconditions (checked even not debugging)
+! Validations (checked even not debugging)
 call validate(alloc_status == 0, 'Memory allocation succeeds (ALLOC_STATUS == 0)', srname)
 call validate(allocated(x), 'X is allocated', srname)
 call validate(size(x) == n, 'SIZE(X) == N', srname)
 call validate(lbound(x, 1) == 1 .and. ubound(x, 1) == n, 'LBOUND(X, 1) == 1, UBOUND(X, 1) == N', srname)
+
+! Initialize X to a compiler-independent value.
+x = .false.  ! Costly if X is of a large size.
 end subroutine alloc_lvector
 
 
@@ -473,16 +495,20 @@ character(len=*), parameter :: srname = 'ALLOC_IVECTOR'
 ! Preconditions (checked even not debugging)
 call validate(n >= 0, 'N >= 0', srname)
 
-! !if (allocated(x)) deallocate (x)  ! Unnecessary in F03 since X is INTENT(OUT)
-! Allocate memory for X. Initialize X to a compiler-independent strange value.
-allocate (x(1:n), stat=alloc_status)  ! Absoft does not support the SOURCE keyword as of 2022.
-x = -huge(x)  ! Costly if X is of a large size.
+!if (allocated(x)) deallocate (x)  ! Unnecessary in F03 since X is INTENT(OUT)
+! Allocate memory for X.
+allocate (x(1:n), stat=alloc_status)
 
-! Postconditions (checked even not debugging)
+! Validations (checked even not debugging)
 call validate(alloc_status == 0, 'Memory allocation succeeds (ALLOC_STATUS == 0)', srname)
 call validate(allocated(x), 'X is allocated', srname)
 call validate(size(x) == n, 'SIZE(X) == N', srname)
 call validate(lbound(x, 1) == 1 .and. ubound(x, 1) == n, 'LBOUND(X, 1) == 1, UBOUND(X, 1) == N', srname)
+
+! Initialize X to a compiler-independent strange value.
+! N.B.: Do not write ALLOCATE (X(1:N), STAT=ALLOC_STATUS, SOURCE=-HUGE(X)), because some compilers
+! (e.g., ifx) may reject to put X in the SOURCE specifier when it is being allocated.
+x = -huge(x)  ! Costly if X is of a large size.
 end subroutine alloc_ivector
 
 
@@ -507,17 +533,21 @@ character(len=*), parameter :: srname = 'ALLOC_IMATRIX'
 ! Preconditions (checked even not debugging)
 call validate(m >= 0 .and. n >= 0, 'M >= 0, N >= 0', srname)
 
-! !if (allocated(x)) deallocate (x)  ! Unnecessary in F03 since X is INTENT(OUT)
-! Allocate memory for X. Initialize X to a compiler-independent strange value.
-allocate (x(1:m, 1:n), stat=alloc_status)  ! Absoft does not support the SOURCE keyword as of 2022.
-x = -huge(x)  ! Costly if X is of a large size.
+!if (allocated(x)) deallocate (x)  ! Unnecessary in F03 since X is INTENT(OUT)
+! Allocate memory for X.
+allocate (x(1:m, 1:n), stat=alloc_status)
 
-! Postconditions (checked even not debugging)
+! Validations (checked even not debugging)
 call validate(alloc_status == 0, 'Memory allocation succeeds (ALLOC_STATUS == 0)', srname)
 call validate(allocated(x), 'X is allocated', srname)
 call validate(size(x, 1) == m .and. size(x, 2) == n, 'SIZE(X) == [M, N]', srname)
 call validate(lbound(x, 1) == 1 .and. ubound(x, 1) == m, 'LBOUND(X, 1) == 1, UBOUND(X, 1) == M', srname)
 call validate(lbound(x, 2) == 1 .and. ubound(x, 2) == n, 'LBOUND(X, 2) == 1, UBOUND(X, 2) == N', srname)
+
+! Initialize X to a compiler-independent strange value.
+! N.B.: Do not write ALLOCATE (X(1:M, 1:N), STAT=ALLOC_STATUS, SOURCE=-HUGE(X)), because some
+! compilers (e.g., ifx) may reject to put X in the SOURCE specifier when it is being allocated.
+x = -huge(x)  ! Costly if X is of a large size.
 end subroutine alloc_imatrix
 
 
@@ -546,15 +576,17 @@ character(len=*), parameter :: srname = 'ALLOC_CHARACTER'
 ! Preconditions (checked even not debugging)
 call validate(n >= 0, 'N >= 0', srname)
 
-! !if (allocated(x)) deallocate (x)  ! Unnecessary in F03 since X is INTENT(OUT)
-! Allocate memory for X. Initialize X to a compiler-independent value.
-allocate (character(len=n) :: x, stat=alloc_status)  ! Absoft does not support the SOURCE keyword as of 2022.
-x = repeat(' ', ncopies=n)  ! Costly if X is of a large size.
+!if (allocated(x)) deallocate (x)  ! Unnecessary in F03 since X is INTENT(OUT)
+! Allocate memory for X.
+allocate (character(len=n) :: x, stat=alloc_status)
 
-! Postconditions (checked even not debugging)
+! Validations (checked even not debugging)
 call validate(alloc_status == 0, 'Memory allocation succeeds (ALLOC_STATUS == 0)', srname)
 call validate(allocated(x), 'X is allocated', srname)
 call validate(len(x) == n, 'LEN(X) == N', srname)
+
+! Initialize X to a compiler-independent value.
+x = repeat(' ', ncopies=n)  ! Costly if X is of a large size.
 end subroutine alloc_character
 
 
