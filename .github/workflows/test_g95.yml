@@ -59,6 +59,12 @@ jobs:
           ssh-key: ${{ secrets.SSH_PRIVATE_KEY_ACT }} # This forces checkout to use SSH, not HTTPS
           submodules: recursive
 
+      - name: Clone GitHub Actions Scripts
+        uses: actions/checkout@v6.0.2
+        with:
+          repository: equipez/github_actions_scripts
+          path: .github/scripts
+
       - name: Install g95
         run: bash .github/scripts/install_g95
 

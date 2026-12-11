@@ -53,6 +53,12 @@ jobs:
           submodules: recursive
 
 
+      - name: Clone GitHub Actions Scripts
+        uses: actions/checkout@v6.0.2
+        with:
+          repository: equipez/github_actions_scripts
+          path: .github/scripts
+
       - name: Miscellaneous setup
         run: bash .github/scripts/misc_setup
 
