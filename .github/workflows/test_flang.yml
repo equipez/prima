@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:  # At most 256 combinations are allowed.
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-26-intel, windows-latest, windows-11-arm]
+        os: [ubuntu-latest, ubuntu-26.04-arm, macos-latest, macos-26-intel, windows-latest, windows-11-arm]
         solver: [newuoa, cobyla, lincoa, bobyqa, uobyqa]
         fflags: [-O1, -O2, -g, -fast]  # We omit -O3, or there would be too many combinations!
         testdim: [small, big]

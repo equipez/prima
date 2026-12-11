@@ -27,7 +27,7 @@ jobs:
       fail-fast: false
       matrix:
         # As of 20260512, native gcc is not available on ARM64 Windows.
-        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-26-intel, macos-latest]
+        os: [ubuntu-latest, ubuntu-26.04-arm, windows-latest, macos-26-intel, macos-latest]
         compiler: [gcc]
         version: [13, latest]  # Too expensive to test all versions
         solver: [newuoa, cobyla, lincoa, bobyqa, uobyqa]

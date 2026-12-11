@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-26-intel]
+        os: [ubuntu-latest, ubuntu-26.04-arm, macos-latest, macos-26-intel]
         compiler: [g, s, f, x, d, m, r]  # vtest is excluded because nvfortran is buggy and will be replaced by an LLVM-based compiler in the future.
         solver: [newuoa, cobyla, lincoa, bobyqa, uobyqa]
         testdim: [large]
@@ -38,13 +38,13 @@ jobs:
             compiler: r
 
           # Test only g, v, f, r on ubuntu arm, as other compilers are not available
-          - os: ubuntu-24.04-arm
+          - os: ubuntu-26.04-arm
             compiler: s
-          - os: ubuntu-24.04-arm
+          - os: ubuntu-26.04-arm
             compiler: x
-          - os: ubuntu-24.04-arm
+          - os: ubuntu-26.04-arm
             compiler: d
-          - os: ubuntu-24.04-arm
+          - os: ubuntu-26.04-arm
             compiler: m
 
           # Test only g and f on macOS, as other compilers are not available
