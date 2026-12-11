@@ -10,7 +10,7 @@ designed to solve problems with expensive function evaluations, we do not worry 
 performance of heap arrays.
 
 The compiler flags for heap arrays are as follows:
-- AMD AOCC Flang: -fno-stack-arrays
+- AMD AOCC Flang and aof: -fno-stack-arrays
 - AMD AOMP Flang: -fno-stack-arrays -mmlir -fdynamic-heap-array
 - Arm Fortran Compiler: -fno-stack-arrays -mmlir -fdynamic-heap-array
 - LLVM Flang: -fno-stack-arrays -mmlir -fdynamic-heap-array
@@ -41,15 +41,15 @@ particular, PRIMA_REAL_PRECISION = 64 (double precision) and PRIMA_INTEGER_KIND 
 4. In the Makefiles, we impose Fortran 2018 standard in the compilation. It is our intention to be
 compliant with Fortran 2008 and above.
 
-5. As of January 2026, the examples run successfully with the following compilers on Ubuntu 24.04.
-- AMD AOCC Flang 5.1
-- AMD AOMP Flang 22.0
+5. As of December 2026, the examples run successfully with the following compilers on Ubuntu 26.04.
+- AMD AOCC aof 6.0
+- AMD AOMP Flang 23.0
 - Arm Fortran Compiler 23.10
 - LLVM Flang 21.1
-- GNU gfortran 14.2
-- Intel ifx 2025.3
+- GNU gfortran 15.2
+- Intel ifx 2026.2
 - Intel ifort 2021.11.1
-- NVIDIA nvfortran 26.1
+- NVIDIA nvfortran 26.11
 - NAG Fortran Compiler Release 7.2(Shin-Urayasu) Build 7231
 The following discontinued compilers are not supported: Absoft af95, g95, Oracle sunf95.
 

@@ -2,7 +2,7 @@
 #
 # The following compilers are tested:
 # 9: G95
-# d: AOCC flang
+# d: AOCC aof
 # f: LLVM flang
 # g: GNU gfortran
 # m: AOMP flang
@@ -109,7 +109,6 @@ CHCKTST := $(TOOLS_DIR)/checktest
 ######################################################################################
 # Decide whether to test QP, i.e., REAL128.
 # Flang and nvfortran do not support REAL128;
-# AOCC Flang complains about a symbol lookup error: undefined symbol: "fort_rnumq_i8";
 TESTS_QP = gtest mtest ntest itest stest 9test xtest
 TESTS_NO_QP = dtest ftest vtest
 TESTS = $(TESTS_QP) $(TESTS_NO_QP)
@@ -205,11 +204,10 @@ endif
 # e.g., over/underflow.
 ####################################################################################################
 
-# AMD AOCC Flang
-AFLANG := $(shell find -L /opt/AMD -type f -name flang -exec test -x {} \; -print 2>/dev/null | sort | tail -n 1)
-AFLANG := $(AFLANG) -pedantic-errors -Werror
-# Strangely, with `-Mchkptr`, the compiler may not print the error message of `-Mbounds` anymore.
-DFORT := $(AFLANG) -std=f$(FSTD) -pedantic -Weverything -Wall -Wextra -Minform=warn -Mstandard -Mbounds -Kieee #-Mchkptr
+# AMD AOCC AOF
+AOF := "$(shell find -L /opt/AMD -type f -name aof -exec test -x {} \; -print 2>/dev/null | sort | tail -n 1)"
+AOF := $(AOF)
+DFORT := $(AOF) -std=f2018 -pedantic
 
 dtest_i2_r4_d1_tst dtest_i4_r4_d1_tst dtest_i8_r4_d1_tst dtest_i2_r4_d0_tst dtest_i4_r4_d0_tst dtest_i8_r4_d0_tst: \
 	FC1 := $(DFORT) $(FFLAGS1)

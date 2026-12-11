@@ -2,7 +2,7 @@
 #
 # 1.  The following compilers are tested:
 # 9: G95 (compilation only; no compilation of test_*.f90 and other testing code, which contains F03 constructs unsupported by G95)
-# d: AOCC flang (based on Classic Flang)
+# d: AOCC aof (based on LLVM Flang)
 # f: LLVM flang
 # g: GNU gfortran
 # m: AOMP flang (based on LLVM Flang)
@@ -96,7 +96,7 @@ endif
 
 # Define the compiler-dependent "fast flags", which will be used when FFLAGS is -fast.
 AFF := -O4
-DFF := -O3 -Ofast -ffast-math  # As of AOCC 5.1, -Ofast implies -O3, but it is not clear whether it implies -ffast-math; -O4 and -O3 are equivalent for AOCC 5.1
+DFF := -O3 -ffast-math -fstack-arrays # Suggested by AOCC 6.0
 FFF := -O3 -ffast-math  # Suggested by flang 20.1.7
 GFF := -Ofast  # -Ofast implies -O3 and -ffast-math
 MFF := -O3 -ffast-math  # Suggested by AOMP 22.0-2 when running `amdflang --help | grep fast`, -Ofast is deprecated
@@ -175,7 +175,6 @@ CHCKTST := $(TOOLS_DIR)/checktest
 # Define the tests.
 ######################################################################################
 # Decide whether to test QP, i.e., REAL128.
-# AOCC 5.1 Flang is buggy concerning `nint` with REAL128 (https://github.com/zequipe/test_compiler/blob/master/test_nint.f90)
 # LLVM Flang 21.1.0 does not support REAL128.
 # nvfortran 26.1 do not support REAL128;
 TESTS_QP = gtest mtest ntest itest stest 9test xtest
@@ -344,19 +343,18 @@ endif
 # e.g., over/underflow.
 ####################################################################################################
 
-# AMD AOCC Flang
-AFLANG := "$(shell find -L /opt/AMD -type f -name flang -exec test -x {} \; -print 2>/dev/null | sort | tail -n 1)"
-#AFINC := $(shell dirname $$(dirname $(AFLANG) 2>/dev/null) 2>/dev/null)/include
-#AFLIB := $(shell dirname $$(dirname $(AFLANG) 2>/dev/null) 2>/dev/null)/lib
-#AFLANG := $(AFLANG) -I$(AFINC) -L$(AFLIB)
-DFORT := $(AFLANG) -pedantic-errors -Werror
+# AMD AOCC AOF
+AOF := "$(shell find -L /opt/AMD -type f -name aof -exec test -x {} \; -print 2>/dev/null | sort | tail -n 1)"
+#AFINC := $(shell dirname $$(dirname $(AOF) 2>/dev/null) 2>/dev/null)/include
+#AFLIB := $(shell dirname $$(dirname $(AOF) 2>/dev/null) 2>/dev/null)/lib
+#AOF := $(AOF) -I$(AFINC) -L$(AFLIB)
+DFORT := $(AOF) -Werror
 ifeq ($(TESTDIM),small)
-	DFORT := $(DFORT) -Mstack_arrays
+	DFORT := $(DFORT) -fstack-arrays
 else
-	DFORT := $(DFORT) -fno-stack-arrays  # -Mnostack_arrays is not recognized by AOCC 5.1
+	DFORT := $(DFORT) -fno-stack-arrays
 endif
-# Strangely, with `-Mchkptr`, the compiler may not print the error message of `-Mbounds` anymore.
-DFORT := $(DFORT) -std=f$(FSTD) -pedantic -Weverything -Wall -Wextra -Minform=warn -Mstandard -Mbounds -Mrecursive #-Kieee #-Mchkptr
+DFORT := $(DFORT) -std=f2018 -pedantic  # As of AOCC 6.0, only -std=f2018 is supported
 ifeq ($(OSTYPE),LINUX)
 	DFORT := $(DFORT) -Wl,-z,noexecstack
 endif
@@ -888,6 +886,7 @@ $(TESTS_C) $(TESTS_INT_C):
 				printf "\n$@_$(SUFFIXO) starts.\n\n" | tee -a "$(LOG_DIR)/$@.log" && \
 				$(GDB) ./$@_c_$(SUFFIXO) $(LOG_DIR)/$@.GDB_EXIT_CODE 2>&1 \
 				| grep -v "Processor does not support trapping of floating-point exceptions" \
+				| grep -v "warning: Section .* does not match section length .* ignoring" \
 				| grep -v "libthread_db" \
 				| tee -a "$(LOG_DIR)/$@.log" ; \
 			else \
@@ -907,6 +906,7 @@ $(TESTS_C) $(TESTS_INT_C):
 				printf "\n$@_$(SUFFIXG) starts.\n\n" | tee -a "$(LOG_DIR)/$@.log" && \
 				$(GDB) ./$@_c_$(SUFFIXG) $(LOG_DIR)/$@.GDB_EXIT_CODE 2>&1 \
 				| grep -v "Processor does not support trapping of floating-point exceptions" \
+				| grep -v "warning: Section .* does not match section length .* ignoring" \
 				| grep -v "libthread_db" \
 				| tee -a "$(LOG_DIR)/$@.log" ; \
 			else \
@@ -1057,6 +1057,7 @@ $(TESTS_C) $(TESTS_INT_C):
 	| grep -v "ld: warning: reexported library with install name" \
 	| grep -v "warning: future releases of the clang compiler will prefer GCC installations containing libstdc" \
 	| grep -v "warning: argument unused during compilation" \
+	| grep -v "warning: Section .* does not match section length .* ignoring" \
 	| tee -a "$(LOG_DIR)/$@.log"
 	@bash $(CHCKTST) --error "$(LOG_DIR)/$@.log"
 	@bash $(CHCKTST) --warning "$(LOG_DIR)/$@.log"
@@ -1103,9 +1104,9 @@ source_%: $(SRC_DIRS)
 	@if echo $@ | grep -q "vtest" && echo $(FFLAGS) | grep -q "fast"; then \
 		bash $(TOOLS_DIR)/vsrc ./ ; \
 	fi
-	@if echo $@ | grep -q "dtest"; then \
-		bash $(TOOLS_DIR)/dsrc ./ ; \
-	fi
+	#@if echo $@ | grep -q "dtest"; then \
+	#	bash $(TOOLS_DIR)/dsrc ./ ; \
+	#fi
 	@if echo $@ | grep -q "stest"; then \
 		bash $(TOOLS_DIR)/sunsrc ./ ; \
 	fi

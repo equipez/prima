@@ -186,10 +186,9 @@ jobs:
       matrix:
         toolchain:
           # Flang family with -Mchkptr may fail. See https://forums.developer.nvidia.com/t/bug-in-nvfortran-with-mchkptr-for-unallocated-optional-arguments/223220
-          # As of 20240220, aoccflang with -Mbounds would fail due to the bug at https://github.com/flang-compiler/flang/issues/1238
           - {compiler: nvfortran, cflags: '-Wall -Wextra -Wpedantic -Werror', fflags: '-Wall -Wextra -Minform=warn -Mstandard -Mchkstk'}
           - {compiler: flang, cflags: '-Wall -Wextra -Wpedantic -Werror', fflags: '-std=f2018 -pedantic -fimplicit-none -Werror'}
-          - {compiler: aoccflang, cflags: '-Wall -Wextra -Wpedantic -Werror', fflags: '-pedantic -Weverything -Wall -Wextra -Minform=warn -Mstandard'}
+          - {compiler: aof, cflags: '-Wall -Wextra -Wpedantic -Werror', fflags: '-pedantic -Weverything -Wall -Wextra -Minform=warn -Mstandard'}
 
     steps:
 
@@ -218,15 +217,14 @@ jobs:
         run: bash .github/scripts/misc_setup
 
       - name: Install AOCC
-        if: ${{ matrix.toolchain.compiler == 'aoccflang' }}
+        if: ${{ matrix.toolchain.compiler == 'aof' }}
         run: bash .github/scripts/install_aocc
 
       - name: Install nvfortran
         if: ${{ matrix.toolchain.compiler == 'nvfortran' }}
         run: bash .github/scripts/install_nvfortran
 
-      # Install Flang after AOCC, to make sure that flang is this one, while AOCC flang will be
-      # known as aoccflang.
+      # Install Flang after AOCC, to make sure that flang is this one, as AOCC also provides flang
       - name: Install Flang
         if: ${{ matrix.toolchain.compiler == 'flang' }}
         run: bash .github/scripts/install_llvm

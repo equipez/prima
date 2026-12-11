@@ -1,4 +1,4 @@
-name: Test Flang in AMD AOMP and AOCC
+name: Test AMD AOMP and AOCC compilers
 
 on:
   # Trigger the workflow on push or pull request
@@ -21,7 +21,7 @@ run-name: ${{ github.event_name == 'workflow_dispatch' && format('Manual run {0}
 jobs:
 
   test:
-    name: Run AOMP and AOCC Flang tests
+    name: Run AOMP and AOCC tests
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false

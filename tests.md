@@ -91,7 +91,7 @@ to distribute this large amount of tests to multiple Team accounts as follows.
 
     - [![Test nvfortran](https://github.com/equipez/prima/actions/workflows/test_nvfortran.yml/badge.svg)](https://github.com/equipez/prima/actions/workflows/test_nvfortran.yml)
     - [![Test Flang](https://github.com/equipez/prima/actions/workflows/test_flang.yml/badge.svg)](https://github.com/equipez/prima/actions/workflows/test_flang.yml)
-    - [![Test Flang in AMD AOCC](https://github.com/equipez/prima/actions/workflows/test_aflang.yml/badge.svg)](https://github.com/equipez/prima/actions/workflows/test_aflang.yml)
+    - [![Test AMD compilers](https://github.com/equipez/prima/actions/workflows/test_amd.yml/badge.svg)](https://github.com/equipez/prima/actions/workflows/test_amd.yml)
     - [![Test Arm Flang](https://github.com/equipez/prima/actions/workflows/test_armflang.yml/badge.svg)](https://github.com/equipez/prima/actions/workflows/test_armflang.yml)
 
 - [Tests](https://github.com/s-prima/prima/actions) at [s-prima/prima](https://github.com/s-prima/prima)

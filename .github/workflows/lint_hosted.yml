@@ -100,7 +100,7 @@ jobs:
         # Retry in case of failure due to transient network issues. If the installation still fails
         # after all retries, we let it fail silently and continue with the test. This is fine since
         # there are many tests with other compilers, and since the AOMP compiler is tested in
-        # test_aflang.html. If we try too many times, there may not be enough time left for the test
+        # test_amd.html. If we try too many times, there may not be enough time left for the test
         # to run anyway!
         run: bash .github/scripts/install_aomp 3 1800 || true
 
@@ -132,7 +132,7 @@ jobs:
         # the previous steps, e.g., installation of AOMP. This is fine since there are many tests
         # with other compilers, and since there is a dedicated workflow to test each compiler.
         run: |
-          type aoccflang && aoccflang --version || true  # AOCC Flang, known as "aoccflang" after install_aocc, to be distinguished from LLVM Flang
+          type aof && aof --version || true
           type amdflang && amdflang --version || true
           type flang && flang --version || true
           type g95 && g95 --version || true

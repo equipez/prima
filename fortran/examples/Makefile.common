@@ -9,9 +9,9 @@
 MFORT := "$(shell command -v amdflang)"
 mtest: FC := $(MFORT) -std=f$(FSTD)
 
-# AMD AOCC Flang
-DFORT := "$(shell find -L /opt/AMD -type f -name flang -exec test -x {} \; -print 2> /dev/null | sort -V | tail -n 1)"
-dtest: FC := $(DFORT) -Wall -Wextra -std=f$(FSTD) -Mstandard
+# AMD AOCC aof
+DFORT := "$(shell find -L /opt/AMD -type f -name aof -exec test -x {} \; -print 2> /dev/null | sort -V | tail -n 1)"
+dtest: FC := $(DFORT) -std=f2018  # As of AOCC 6.0, only f2018 is supported.
 
 # LLVM Flang
 # Note that AOMP and AOCC also provide "flang". We define FFORT as follows to make sure the correct

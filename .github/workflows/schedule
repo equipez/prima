@@ -16,7 +16,7 @@ verify_archiva.yml:    - cron: '0 17 * * *'
 test_matlab.yml:    - cron: '0 1, * * *', push
 test_g95.yml:    - cron: '0 5 * * *'
 test_sunf95.yml:    - cron: '0 7 * * *'
-test_aflang.yml:    - cron: '0 4 1-31/3 * *'
+test_amd.yml:    - cron: '0 4 1-31/3 * *'
 test_flang.yml:    - cron: '0 4 2-31/3 * *'
 test_nvfortran.yml:    - cron: '0 4 3-31/3 * *'
 

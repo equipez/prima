@@ -123,7 +123,7 @@ jobs:
         # Retry in case of failure due to transient network issues. If the installation still fails
         # after all retries, we let it fail silently and continue with the test. This is fine since
         # there are many tests with other compilers, and since the AOMP compiler is tested in
-        # test_aflang.html. If we try too many times, there may not be enough time left for the test
+        # test_amd.html. If we try too many times, there may not be enough time left for the test
         # to run anyway!
         run: bash .github/scripts/install_aomp 3 1800 || true
 
@@ -154,8 +154,7 @@ jobs:
         if: ${{ matrix.compiler == 's' }}
         run: bash .github/scripts/install_sunf95
 
-      # Install Flang after AOCC, to make sure that flang is this one, while AOCC flang will be
-      # known as aoccflang.
+      # Install Flang after AOCC, to make sure that flang is this one, as AOCC also provides flang
       - name: Install Flang
         if: ${{ matrix.compiler == 'f' }}
         run: bash .github/scripts/install_llvm

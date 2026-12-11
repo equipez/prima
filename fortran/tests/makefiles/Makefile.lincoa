@@ -2,7 +2,7 @@
 # as possible.
 #
 # The following compilers are tested:
-# d: AOCC flang
+# d: AOCC aof
 # f: LLVM flang
 # g: GNU gfortran
 # n: NAG nagfor

@@ -36,8 +36,8 @@ done
 if type flang &> /dev/null && ! type "${COMPILER_LIST[$i]}" | grep -iq '\/opt\/arm\|\/opt\/AMD\|aomp' ; then
     COMP_LIST="$COMP_LIST f"
 fi
-# Make dtest if AOCC flang is installed.
-if [[ -n "$(find -L /opt/AMD -type f -executable -name flang -print 2>/dev/null)" ]] ; then
+# Make dtest if AOCC aof is installed.
+if [[ -n "$(find -L /opt/AMD -type f -executable -name aof -print 2>/dev/null)" ]] ; then
     COMP_LIST="$COMP_LIST d"
 fi
 
@@ -74,7 +74,7 @@ while [[ -n "$1" ]]; do
         -f|--flang)
             COMP_LIST=" f"
             ;;
-        -d|--aoccflang)
+        -d|--aof)
             COMP_LIST=" d"
             ;;
         -x|--ifx)

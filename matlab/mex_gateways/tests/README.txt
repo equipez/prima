@@ -8,7 +8,7 @@ The major tests are:
 where
 
 COMPILER is g, i, n, f, v, d, or x, which stands for gfortran, ifort, nagfor, flang, nvfortran,
-aocc flang, or ifx, respectively;
+aocc aof, or ifx, respectively;
 INTEGER_KIND is 2, 4, or 8, which stands for 16-bit, 32-bit, or 64-bit integers, respectively;
 SOLVER is cobyla, uobyqa, newuoa, bobyqa, or lincoa.
 
