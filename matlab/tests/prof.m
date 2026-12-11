@@ -108,7 +108,7 @@ for ipt = 1 : length(prob_types)
     end
 
     % Merge the summary files into one summary file for the problem type `ptype`.
-    fprintf('\nMerging the summary files for problem type %s ...\n\n', ptype, outputfile);
+    fprintf('\nMerging the summary files for problem type %s ...\n', ptype);
     status = system(['bash ', fullfile(mfiledir, 'private', 'compdf'), ' ', inputfiles, ' -o ', outputfile]);
     assert(status == 0, 'Fail to merge the summary files for problem type %s', ptype);
     assert(exist(outputfile, 'file') == 2, 'Fail to generate the summary file %s', outputfile);
