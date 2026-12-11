@@ -1,6 +1,3 @@
-[submodule ".github/scripts"]
-	path = .github/scripts
-    url = https://github.com/equipez/github_actions_scripts
 [submodule ".development"]
 	path = .development
     url = https://github.com/libprima/prima_development
