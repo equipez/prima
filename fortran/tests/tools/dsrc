@@ -14,33 +14,35 @@ if ! basename "$DIR" | grep -q ".test\|test." || ! [[ -d "$DIR" ]] ; then
     exit 1
 fi
 
-if [[ -f "$LINALG" ]] ; then
-    OLDSTR="x(i) = (b(i) - inprod(A(i, 1:i - 1), x(1:i - 1))) / A(i, i)"
-    NEWSTR="x(i) = (b(i) - dot_product(A(i, 1:i - 1), x(1:i - 1))) / A(i, i)"
-    sed -i "s|$OLDSTR|$NEWSTR|g" "$LINALG"
-    OLDSTR="x(i) = (b(i) - inprod(A(i, i + 1:n), x(i + 1:n))) / A(i, i)"
-    NEWSTR="x(i) = (b(i) - dot_product(A(i, i + 1:n), x(i + 1:n))) / A(i, i)"
-    sed -i "s|$OLDSTR|$NEWSTR|g" "$LINALG"
-    OLDSTR="x(i) = (b(i) - inprod(R(i, i + 1:n), x(i + 1:n))) / R(i, i)"
-    NEWSTR="x(i) = (b(i) - dot_product(R(i, i + 1:n), x(i + 1:n))) / R(i, i)"
-    sed -i "s|$OLDSTR|$NEWSTR|g" "$LINALG"
-fi
+echo "!!! Warning: $0 is DOING NOTHING !!!" >&2
 
-if [[ -f "$POWALG" ]] ; then
-    OLDSTR="Anew = reshape(\[A(:, 1:i - 1), A(:, i + 1:n), A(:, i)\], shape(Anew))"
-    NEWSTR="if (i<n) then \n if (i <= 1) then \n Anew = reshape(\[A(:, i + 1:n), A(:, i)\], shape(Anew))\
-        \n else \n Anew = reshape(\[A(:, 1:i - 1), A(:, i + 1:n), A(:, i)\], shape(Anew)) \n end if \n end if"
-    sed -i "s|$OLDSTR|$NEWSTR|g" "$POWALG"
-    OLDSTR="Anew = reshape(\[Anew(:, 1:i - 1), Anew(:, i + 1:n), Anew(:, i)\], shape(Anew))"
-    NEWSTR="if (i<n) then \n if (i <= 1) then \n Anew = reshape(\[Anew(:, i + 1:n), Anew(:, i)\], shape(Anew))\
-        \n else \n Anew = reshape(\[Anew(:, 1:i - 1), Anew(:, i + 1:n), Anew(:, i)\], shape(Anew)) \n end if \n end if"
-    sed -i "s|$OLDSTR|$NEWSTR|g" "$POWALG"
-fi
+# if [[ -f "$LINALG" ]] ; then
+#     OLDSTR="x(i) = (b(i) - inprod(A(i, 1:i - 1), x(1:i - 1))) / A(i, i)"
+#     NEWSTR="x(i) = (b(i) - dot_product(A(i, 1:i - 1), x(1:i - 1))) / A(i, i)"
+#     sed -i "s|$OLDSTR|$NEWSTR|g" "$LINALG"
+#     OLDSTR="x(i) = (b(i) - inprod(A(i, i + 1:n), x(i + 1:n))) / A(i, i)"
+#     NEWSTR="x(i) = (b(i) - dot_product(A(i, i + 1:n), x(i + 1:n))) / A(i, i)"
+#     sed -i "s|$OLDSTR|$NEWSTR|g" "$LINALG"
+#     OLDSTR="x(i) = (b(i) - inprod(R(i, i + 1:n), x(i + 1:n))) / R(i, i)"
+#     NEWSTR="x(i) = (b(i) - dot_product(R(i, i + 1:n), x(i + 1:n))) / R(i, i)"
+#     sed -i "s|$OLDSTR|$NEWSTR|g" "$LINALG"
+# fi
 
-if [[ -f "$LINGEO" ]] ; then
-    OLDSTR="pglag = matprod(qfac(:, nact + 1:n), matprod(glag, qfac(:, nact + 1:n)))"
-    NEWSTR="pglag = matmul(qfac(:, nact + 1:n), matmul(glag, qfac(:, nact + 1:n)))"
-    sed -i "s|$OLDSTR|$NEWSTR|g" "$LINGEO"
-fi
+# if [[ -f "$POWALG" ]] ; then
+#     OLDSTR="Anew = reshape(\[A(:, 1:i - 1), A(:, i + 1:n), A(:, i)\], shape(Anew))"
+#     NEWSTR="if (i<n) then \n if (i <= 1) then \n Anew = reshape(\[A(:, i + 1:n), A(:, i)\], shape(Anew))\
+#         \n else \n Anew = reshape(\[A(:, 1:i - 1), A(:, i + 1:n), A(:, i)\], shape(Anew)) \n end if \n end if"
+#     sed -i "s|$OLDSTR|$NEWSTR|g" "$POWALG"
+#     OLDSTR="Anew = reshape(\[Anew(:, 1:i - 1), Anew(:, i + 1:n), Anew(:, i)\], shape(Anew))"
+#     NEWSTR="if (i<n) then \n if (i <= 1) then \n Anew = reshape(\[Anew(:, i + 1:n), Anew(:, i)\], shape(Anew))\
+#         \n else \n Anew = reshape(\[Anew(:, 1:i - 1), Anew(:, i + 1:n), Anew(:, i)\], shape(Anew)) \n end if \n end if"
+#     sed -i "s|$OLDSTR|$NEWSTR|g" "$POWALG"
+# fi
+
+# if [[ -f "$LINGEO" ]] ; then
+#     OLDSTR="pglag = matprod(qfac(:, nact + 1:n), matprod(glag, qfac(:, nact + 1:n)))"
+#     NEWSTR="pglag = matmul(qfac(:, nact + 1:n), matmul(glag, qfac(:, nact + 1:n)))"
+#     sed -i "s|$OLDSTR|$NEWSTR|g" "$LINGEO"
+# fi
 
 exit 0

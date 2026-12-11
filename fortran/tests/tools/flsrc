@@ -18,8 +18,9 @@ if ! basename "$DIR" | grep -q ".test\|test." || ! [[ -d "$DIR" ]] ; then
     exit 1
 fi
 
-if [[ -f "$LINALG" ]] ; then
-    echo "!!! Warning: $0 is DOING NOTHING !!!" >&2
+echo "!!! Warning: $0 is DOING NOTHING !!!" >&2
+
+#if [[ -f "$LINALG" ]] ; then
     # # See https://github.com/llvm/llvm-project/issues/89528
     # STR="Y is NaN if and only if X contains NaN"
     # $SEDI "/$STR/d" "$LINALG"
@@ -38,6 +39,6 @@ if [[ -f "$LINALG" ]] ; then
     #     bash "$GET_INTRISIC_LINALG"
     #     mv "$INTRINSIC_LINALG" "$LINALG"
     # fi
-fi
+#fi
 
 exit 0

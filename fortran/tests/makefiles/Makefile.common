@@ -1104,9 +1104,9 @@ source_%: $(SRC_DIRS)
 	@if echo $@ | grep -q "vtest" && echo $(FFLAGS) | grep -q "fast"; then \
 		bash $(TOOLS_DIR)/vsrc ./ ; \
 	fi
-	#@if echo $@ | grep -q "dtest"; then \
-	#	bash $(TOOLS_DIR)/dsrc ./ ; \
-	#fi
+	@if echo $@ | grep -q "dtest"; then \
+		bash $(TOOLS_DIR)/dsrc ./ ; \
+	fi
 	@if echo $@ | grep -q "stest"; then \
 		bash $(TOOLS_DIR)/sunsrc ./ ; \
 	fi
