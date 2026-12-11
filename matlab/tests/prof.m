@@ -94,7 +94,7 @@ for ipt = 1 : length(prob_types)
 
     % List the summary files to be merged. Raise an error if any of them does not exist or is not
     % a pdf file (it is an eps file if epstopdf is not installed or fails).
-    fprintf('\nSummary files for problem type %s:\n', ptype);
+    fprintf('\nSummary files for problem type %s:\n\n', ptype);
     inputf = strsplit(inputfiles, ' ');
     for iin = 1 : length(inputf)
         if exist(inputf{iin}, 'file')
@@ -108,6 +108,7 @@ for ipt = 1 : length(prob_types)
     end
 
     % Merge the summary files into one summary file for the problem type `ptype`.
+    fprintf('\nMerging the summary files for problem type %s ...\n\n', ptype, outputfile);
     status = system(['bash ', fullfile(mfiledir, 'private', 'compdf'), ' ', inputfiles, ' -o ', outputfile]);
     assert(status == 0, 'Fail to merge the summary files for problem type %s', ptype);
     assert(exist(outputfile, 'file') == 2, 'Fail to generate the summary file %s', outputfile);

@@ -860,7 +860,7 @@ $(TESTS_C) $(TESTS_INT_C):
 # Make will ignore the rule if such files do not exist, resulting in "No rule to make ..." mistake.
 # 2. `set -eu -o pipefail` instructs Bash to fail immediately and loudly when anything goes wrong
 # in the piped commands.
-# 3. The calls to `execstack` are for debugging, to check whether executable stack exists when
+# 3. The calls to `patchelf` are for debugging, to check whether executable stack exists when
 # `Wl,-z,noexecstack` is removed from the compiler options.
 #%_tst: %_tst_c
 %_tst:
@@ -878,10 +878,10 @@ $(TESTS_C) $(TESTS_INT_C):
 	else  \
 		if [[ -n "$(FFLAGSO)" ]] ; then \
 			if [[ -x $@_c_$(SUFFIXO) ]] ; then \
-				if command -v execstack >/dev/null 2>&1 ; then \
-					printf "\n===> Check executable stack: " && execstack -q $@_c_$(SUFFIXO) && \
-					printf "===> Clear executable stack: " && execstack -c $@_c_$(SUFFIXO) && \
-					printf "\n===> Check executable stack again: " && execstack -q $@_c_$(SUFFIXO) \
+				if command -v patchelf >/dev/null 2>&1 ; then \
+					printf "\n===> Check executable stack: " && patchelf --print-execstack $@_c_$(SUFFIXO) && \
+					printf "===> Clear executable stack: " && patchelf --clear-execstack $@_c_$(SUFFIXO) && \
+					printf "\n===> Check executable stack again: " && patchelf --print-execstack $@_c_$(SUFFIXO) \
 					| tee -a "$(LOG_DIR)/$@.log" ; \
 				fi ; \
 				export NVCOMPILER_TERM=trace && set -eu -o pipefail && \
@@ -897,10 +897,10 @@ $(TESTS_C) $(TESTS_INT_C):
 		fi ; \
 		if [[ -n "$(FFLAGSG)" ]] ; then \
 			if [[ -x $@_c_$(SUFFIXG) ]] ; then \
-				if command -v execstack >/dev/null 2>&1 ; then \
-					printf "\n===> Check executable stack: " && execstack -q $@_c_$(SUFFIXG) && \
-					printf "===> Clear executable stack: " && execstack -c $@_c_$(SUFFIXG) && \
-					printf "\n===> Check executable stack again: " && execstack -q $@_c_$(SUFFIXG) \
+				if command -v patchelf >/dev/null 2>&1 ; then \
+					printf "\n===> Check executable stack: " && patchelf --print-execstack $@_c_$(SUFFIXG) && \
+					printf "===> Clear executable stack: " && patchelf --clear-execstack $@_c_$(SUFFIXG) && \
+					printf "\n===> Check executable stack again: " && patchelf --print-execstack $@_c_$(SUFFIXG) \
 					| tee -a "$(LOG_DIR)/$@.log" ; \
 				fi ; \
 				export NVCOMPILER_TERM=trace && set -eu -o pipefail && \
