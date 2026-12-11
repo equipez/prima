@@ -352,7 +352,7 @@ DFORT := $(AOF) -Werror
 ifeq ($(TESTDIM),small)
 	DFORT := $(DFORT) -fstack-arrays
 else
-	DFORT := $(DFORT) -fno-stack-arrays
+	DFORT := $(DFORT) -fno-stack-arrays -mmlir -fdynamic-heap-array
 endif
 DFORT := $(DFORT) -std=f2018 -pedantic  # As of AOCC 6.0, only -std=f2018 is supported
 ifeq ($(OSTYPE),LINUX)
