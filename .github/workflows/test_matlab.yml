@@ -28,19 +28,13 @@ jobs:
       # The matrix is the same as that of compile_mex.yml. We intend to test all supported combinations.
       matrix:
         os: [ubuntu-22.04, ubuntu-latest, macos-15-intel, macos-26-intel, windows-2022, windows-latest]
-        matlab: [R2020b, R2021a, R2021b, R2022a, R2022b, R2023a, R2023b, R2024a, R2024b, R2025a, R2025b, R2026a, latest]
+        matlab: [R2022a, R2022b, R2023a, R2023b, R2024a, R2024b, R2025a, R2025b, R2026a, R2026b, latest]
 
         exclude:
 
           # Below R2022a, MEX does not work on windows-2022 due to the version of MS Visual Studio;
           # R2022a/b should work according to the documentation of MathWorks and GitHub Actions, but
           # they do not as of July 2025
-          - os: windows-2022
-            matlab: R2020b
-          - os: windows-2022
-            matlab: R2021a
-          - os: windows-2022
-            matlab: R2021b
           - os: windows-2022
             matlab: R2022a
           - os: windows-2022
@@ -50,9 +44,13 @@ jobs:
           - os: macos-15-intel
             matlab: R2026a
           - os: macos-15-intel
+            matlab: R2026b
+          - os: macos-15-intel
             matlab: latest
           - os: macos-26-intel
             matlab: R2026a
+          - os: macos-26-intel
+            matlab: R2026b
           - os: macos-26-intel
             matlab: latest
 
@@ -124,11 +122,11 @@ jobs:
         if: startsWith(matrix.os, 'ubuntu')
         run: |
           GFVER=latest
-          # MATLAB R2021b- supports gfortran 9-
-          MATLAB_VERSION_NUMBER=$(echo "${{ matrix.matlab }}" | sed -e 's/R\([0-9]*\)\([ab]\)/\1/')
-          if [[ "${MATLAB_VERSION_NUMBER}" != "latest" && "${MATLAB_VERSION_NUMBER}" -le 2021 ]]; then
-              GFVER=9
-          fi
+          # # MATLAB R2021b- supports gfortran 9-
+          # MATLAB_VERSION_NUMBER=$(echo "${{ matrix.matlab }}" | sed -e 's/R\([0-9]*\)\([ab]\)/\1/')
+          # if [[ "${MATLAB_VERSION_NUMBER}" != "latest" && "${MATLAB_VERSION_NUMBER}" -le 2021 ]]; then
+          #     GFVER=9
+          # fi
           echo "GFVER=$GFVER"
           echo "GFVER=$GFVER" >> $GITHUB_ENV
       - name: Set up gfortran on Linux

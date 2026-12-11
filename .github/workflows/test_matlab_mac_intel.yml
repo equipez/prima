@@ -21,7 +21,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [macos-15-intel, macos-26-intel]
-        matlab: [R2020b, R2025b]  # The earliest and latest supported versions of MATLAB; MATLAB drops support for macOS with intel CPU starting from R2026a.
+        matlab: [R2022a, R2025b]  # The earliest and latest supported versions of MATLAB; MATLAB drops support for macOS with intel CPU starting from R2026a.
 
     steps:
 
