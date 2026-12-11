@@ -91,11 +91,11 @@ jobs:
         if: startsWith(matrix.os, 'ubuntu')
         run: |
           GFVER=latest
-          # MATLAB R2021b- supports gfortran 9-
-          MATLAB_VERSION_NUMBER=$(echo "${{ matrix.matlab }}" | sed -e 's/R\([0-9]*\)\([ab]\)/\1/')
-          if [[ "${MATLAB_VERSION_NUMBER}" != "latest" && "${MATLAB_VERSION_NUMBER}" -le 2021 ]]; then
-              GFVER=9
-          fi
+          # # MATLAB R2021b- supports gfortran 9-
+          # MATLAB_VERSION_NUMBER=$(echo "${{ matrix.matlab }}" | sed -e 's/R\([0-9]*\)\([ab]\)/\1/')
+          # if [[ "${MATLAB_VERSION_NUMBER}" != "latest" && "${MATLAB_VERSION_NUMBER}" -le 2021 ]]; then
+          #     GFVER=9
+          # fi
           echo "GFVER=$GFVER"
           echo "GFVER=$GFVER" >> $GITHUB_ENV
       - name: Set up gfortran on Linux

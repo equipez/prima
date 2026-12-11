@@ -12,7 +12,7 @@ to distribute this large amount of tests to multiple Team accounts as follows.
     - [![Compile MEX](https://github.com/libprima/prima/actions/workflows/compile_mex.yml/badge.svg)](https://github.com/libprima/prima/actions/workflows/compile_mex.yml)
     - [![Lint the workflows](https://github.com/libprima/prima/actions/workflows/actionlint.yml/badge.svg)](https://github.com/libprima/prima/actions/workflows/actionlint.yml)
     - [![Check Spelling](https://github.com/libprima/prima/actions/workflows/spelling.yml/badge.svg)](https://github.com/libprima/prima/actions/workflows/spelling.yml)
-    - [![Cirrus tests](https://api.cirrus-ci.com/github/libprima/prima.svg)](https://cirrus-ci.com/github/libprima/prima)
+    <!-- - [![Cirrus tests](https://api.cirrus-ci.com/github/libprima/prima.svg)](https://cirrus-ci.com/github/libprima/prima) -->
 
 
 <!--     - [![CMake build, nagfor](https://github.com/libprima/prima/actions/workflows/cmake_nagfor.yml/badge.svg)](https://github.com/libprima/prima/actions/workflows/cmake_nagfor.yml) -->
