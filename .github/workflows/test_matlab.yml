@@ -32,12 +32,18 @@ jobs:
 
         exclude:
 
-        # As of 20261212, MEX does not work on windows-latest below R2026b due to the version
-        # of MS Visual Studio, which is Visual Studio 2026 on windows-latest as of 20260507.
+          # R2022a/b does not work on Windows because the required oneAPI 2021 is not available anymore.
+          - os: windows-2022
+            matlab: R2022a
+          - os: windows-2022
+            matlab: R2022b
           - os: windows-latest
             matlab: R2022a
           - os: windows-latest
             matlab: R2022b
+
+          # As of 20261212, MEX does not work on windows-latest below R2026b due to the version
+          # of MS Visual Studio, which is Visual Studio 2026 on windows-latest as of 20260507.
           - os: windows-latest
             matlab: R2023a
           - os: windows-latest
@@ -159,15 +165,16 @@ jobs:
           # Initialize ONEAPI_VERSION to "latest", causing the installer script to install the latest oneAPI.
           ONEAPI_VERSION="latest"
           if [[ "${{ matrix.os }}" == windows* ]]; then
-              # On Windows, MATLAB Ryyyya/b all support oneAPI yyyy-1 for yyyy between 2022 and 2026.
-              # Thus we revise ONEAPI_VERSION to the following.
-              # If matrix.matlab is "latest", ONEAPI_VERSION will be the current year minus one.
+              # Use the year before the MATLAB release year, with a minimum of 2023.
+              # For "latest", use the current year as the release year.
+              # As of 20261212, this works for MATLAB R2023a and above on Windows.
               ONEAPI_VERSION=$(echo "${{ matrix.matlab }}" | sed -e 's/R\([0-9]*\)\([ab]\)/\1/')
               if [[ "${ONEAPI_VERSION}" == "latest" ]]; then
                   ONEAPI_VERSION=$(( $(date +%Y)-1 ))
               else
                   ONEAPI_VERSION=$(( ONEAPI_VERSION-1 ))
               fi
+              ONEAPI_VERSION=$(( ONEAPI_VERSION > 2023 ? ONEAPI_VERSION : 2023 ))
           fi
           echo "ONEAPI_VERSION=$ONEAPI_VERSION" >> $GITHUB_ENV
           echo "ONEAPI_VERSION:" $ONEAPI_VERSION
