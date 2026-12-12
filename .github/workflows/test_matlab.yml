@@ -27,7 +27,7 @@ jobs:
 
       # The matrix is the same as that of compile_mex.yml. We intend to test all supported combinations.
       matrix:
-        os: [ubuntu-22.04, ubuntu-latest, macos-15-intel, macos-26-intel, windows-2022, windows-latest]
+        os: [ubuntu-22.04, ubuntu-latest, macos-26-intel, windows-2022, windows-latest]
         matlab: [R2022a, R2022b, R2023a, R2023b, R2024a, R2024b, R2025a, R2025b, R2026a, R2026b, latest]
 
         exclude:
@@ -60,12 +60,6 @@ jobs:
             matlab: R2026a
 
           # MATLAB drops support for macOS on Intel starting from R2026a.
-          - os: macos-15-intel
-            matlab: R2026a
-          - os: macos-15-intel
-            matlab: R2026b
-          - os: macos-15-intel
-            matlab: latest
           - os: macos-26-intel
             matlab: R2026a
           - os: macos-26-intel
