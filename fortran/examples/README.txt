@@ -10,7 +10,8 @@ designed to solve problems with expensive function evaluations, we do not worry 
 performance of heap arrays.
 
 The compiler flags for heap arrays are as follows:
-- AMD AOCC Flang and aof: -fno-stack-arrays
+- AMD AOCC Flang: -fno-stack-arrays
+- AMD AOCC aof: -fno-stack-arrays -mmlir -fdynamic-heap-array
 - AMD AOMP Flang: -fno-stack-arrays -mmlir -fdynamic-heap-array
 - Arm Fortran Compiler: -fno-stack-arrays -mmlir -fdynamic-heap-array
 - LLVM Flang: -fno-stack-arrays -mmlir -fdynamic-heap-array

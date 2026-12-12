@@ -96,7 +96,7 @@ endif
 
 # Define the compiler-dependent "fast flags", which will be used when FFLAGS is -fast.
 AFF := -O4
-DFF := -O3 -ffast-math -fstack-arrays # Suggested by AOCC 6.0
+DFF := -O3 -ffast-math # Suggested by AOCC 6.0; it also suggests -fstack-arrays, but it will cause SIGSEGV for big problems, so we do not use it.
 FFF := -O3 -ffast-math  # Suggested by flang 20.1.7
 GFF := -Ofast  # -Ofast implies -O3 and -ffast-math
 MFF := -O3 -ffast-math  # Suggested by AOMP 22.0-2 when running `amdflang --help | grep fast`, -Ofast is deprecated

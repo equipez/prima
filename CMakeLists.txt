@@ -27,6 +27,7 @@ endif ()
 # slower (does not matter for DFO applications) but can avoid memory errors on large problems.
 # The compiler flags for heap arrays are as follows:
 # - AMD AOCC Flang: -fno-stack-arrays
+# - AMD AOCC aof: -fno-stack-arrays -mmlir -fdynamic-heap-array (-fno-stack-arrays insufficient as of AOCC 6.0)
 # - AMD AOMP Flang: -fno-stack-arrays -mmlir -fdynamic-heap-array (-fno-stack-arrays insufficient as of AMOP 22.0)
 # - Arm Fortran Compiler: -fno-stack-arrays -mmlir -fdynamic-heap-array (-fno-stack-arrays insufficient as of ATfL 21.1)
 # - LLVM Flang: -fno-stack-arrays -mmlir -fdynamic-heap-array (-fno-stack-arrays insufficient as of LLVM 21.1.8)
@@ -39,7 +40,7 @@ endif ()
 #   go on the heap".
 # 2. We require the compilers to compile the solvers so that they can be called recursively.
 # See https://fortran-lang.discourse.group/t/frecursive-assume-recursion-and-recursion-thread-safety
-# 3. Zaikun 20260206: Is the ID for ARM Flang correct? What about the AMD AOMP Flang? See
+# 3. Zaikun 20260206: Is the ID for ARM Flang correct? What about the AMD AOCC aof and AOMP Flang? See
 # https://github.com/arm/arm-toolchain/issues/717
 # https://github.com/ROCm/aomp/issues/1931
 option (PRIMA_HEAP_ARRAYS "allocate arrays on heap" ON)
