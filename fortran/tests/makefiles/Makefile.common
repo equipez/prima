@@ -1058,6 +1058,7 @@ $(TESTS_C) $(TESTS_INT_C):
 	| grep -v "warning: future releases of the clang compiler will prefer GCC installations containing libstdc" \
 	| grep -v "warning: argument unused during compilation" \
 	| grep -v "warning: Section .* does not match section length .* ignoring" \
+	| grep -v "clang: warning: overriding deployment version from" \
 	| tee -a "$(LOG_DIR)/$@.log"
 	@bash $(CHCKTST) --error "$(LOG_DIR)/$@.log"
 	@bash $(CHCKTST) --warning "$(LOG_DIR)/$@.log"
