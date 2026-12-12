@@ -129,7 +129,7 @@ jobs:
 
       - name: Install Arm Toolchain for Linux
         if: ${{ matrix.compiler == 'r' }}
-        run: bash .github/scripts/install_atfl
+        run: bash .github/install_atfl_ubuntu26.sh
 
       - name: Install gfortran
         if: ${{ matrix.compiler == 'g' }}
