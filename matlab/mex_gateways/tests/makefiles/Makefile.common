@@ -215,14 +215,14 @@ dtest_i2_r4_d1_tst dtest_i4_r4_d1_tst dtest_i8_r4_d1_tst dtest_i2_r4_d0_tst dtes
 	FC2 := $(DFORT) $(FFLAGS2)
 
 dtest_i2_r8_d1_tst dtest_i4_r8_d1_tst dtest_i8_r8_d1_tst dtest_i2_r8_d0_tst dtest_i4_r8_d0_tst dtest_i8_r8_d0_tst: \
-	FC1 := $(DFORT) $(FFLAGS1) -ffp-exception-behavior=strict
+	FC1 := $(DFORT) $(FFLAGS1)
 dtest_i2_r8_d1_tst dtest_i4_r8_d1_tst dtest_i8_r8_d1_tst dtest_i2_r8_d0_tst dtest_i4_r8_d0_tst dtest_i8_r8_d0_tst: \
-	FC2 := $(DFORT) $(FFLAGS2) -ffp-exception-behavior=strict
+	FC2 := $(DFORT) $(FFLAGS2)
 
 dtest_i2_r16_d1_tst dtest_i4_r16_d1_tst dtest_i8_r16_d1_tst dtest_i2_r16_d0_tst dtest_i4_r16_d0_tst dtest_i8_r16_d0_tst: \
-	FC1 := $(DFORT) $(FFLAGS1) -ffp-exception-behavior=strict
+	FC1 := $(DFORT) $(FFLAGS1)
 dtest_i2_r16_d1_tst dtest_i4_r16_d1_tst dtest_i8_r16_d1_tst dtest_i2_r16_d0_tst dtest_i4_r16_d0_tst dtest_i8_r16_d0_tst: \
-	FC2 := $(DFORT) $(FFLAGS2) -ffp-exception-behavior=strict
+	FC2 := $(DFORT) $(FFLAGS2)
 
 # AMD AOMP Flang
 MFORT := $(shell command -v amdflang)
