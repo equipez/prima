@@ -53,14 +53,6 @@ jobs:
           - os: windows-latest
             matlab: R2026a
 
-          # Below R2022a, MEX does not work on windows-2022 due to the version of MS Visual Studio;
-          # R2022a/b should work according to the documentation of MathWorks and GitHub Actions, but
-          # they do not as of July 2025.
-          - os: windows-2022
-            matlab: R2022a
-          - os: windows-2022
-            matlab: R2022b
-
           # MATLAB drops support for macOS on Intel starting from R2026a.
           - os: macos-15-intel
             matlab: R2026a
