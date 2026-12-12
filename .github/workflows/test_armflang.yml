@@ -72,7 +72,7 @@ jobs:
         run: bash .github/scripts/misc_setup
 
       - name: Install Arm Toolchain for Linux
-        run: bash .github/scripts/install_atfl
+        run: bash .github/install_atfl_ubuntu26.sh
 
       # - name: Revise lincoa/lincob.f90 to see why `call safealloc(ixl, int(count(xl > -BOUNDMAX), IK))` leads to a SIGSEGV
       #   shell: bash
