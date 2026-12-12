@@ -43,10 +43,6 @@ jobs:
           # corresponding tests, as we have done extensive tests previously.
           - os: macos-26-intel
             matlab: latest
-          # As of 20261212, MEX does not work on windows-latest below R2026b due to the version
-          # of MS Visual Studio, which is Visual Studio 2026 on windows-latest as of 20260507.
-          - os: windows-latest
-            matlab: R2023a
 
     steps:
 
