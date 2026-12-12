@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04-arm]  # Arm toolchain installation fails on Ubuntu 26.04.
+        os: [ubuntu-26.04-arm]
         solver: [newuoa, cobyla, lincoa, bobyqa, uobyqa]
         fflags: [-O1, -O2, -O3, -g, -fast]
         testdim: [small, big]
@@ -72,7 +72,7 @@ jobs:
         run: bash .github/scripts/misc_setup
 
       - name: Install Arm Toolchain for Linux
-        run: bash .github/scripts/install_atfl
+        run: bash .github/install_atfl_ubuntu26.sh
 
       # - name: Revise lincoa/lincob.f90 to see why `call safealloc(ixl, int(count(xl > -BOUNDMAX), IK))` leads to a SIGSEGV
       #   shell: bash
