@@ -32,9 +32,30 @@ jobs:
 
         exclude:
 
+        # As of 20261212, MEX does not work on windows-latest below R2026b due to the version
+        # of MS Visual Studio, which is Visual Studio 2026 on windows-latest as of 20260507.
+          - os: windows-latest
+            matlab: R2022a
+          - os: windows-latest
+            matlab: R2022b
+          - os: windows-latest
+            matlab: R2023a
+          - os: windows-latest
+            matlab: R2023b
+          - os: windows-latest
+            matlab: R2024a
+          - os: windows-latest
+            matlab: R2024b
+          - os: windows-latest
+            matlab: R2025a
+          - os: windows-latest
+            matlab: R2025b
+          - os: windows-latest
+            matlab: R2026a
+
           # Below R2022a, MEX does not work on windows-2022 due to the version of MS Visual Studio;
           # R2022a/b should work according to the documentation of MathWorks and GitHub Actions, but
-          # they do not as of July 2025
+          # they do not as of July 2025.
           - os: windows-2022
             matlab: R2022a
           - os: windows-2022
