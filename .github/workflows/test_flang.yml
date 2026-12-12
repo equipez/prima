@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:  # At most 256 combinations are allowed.
-        os: [ubuntu-latest, ubuntu-26.04-arm, macos-latest, macos-26-intel, windows-latest, windows-11-arm]
+        os: [ubuntu-latest, ubuntu-26.04-arm, macos-latest, windows-latest, windows-11-arm]
         solver: [newuoa, cobyla, lincoa, bobyqa, uobyqa]
         fflags: [-O1, -O2, -g, -fast]  # We omit -O3, or there would be too many combinations!
         testdim: [small, big]
@@ -80,31 +80,24 @@ jobs:
         shell: bash
         run: bash .github/scripts/misc_setup
 
-      - name: Install LLVM Flang on non-Windows; treat timeout as SUCCESS (exit 0), which may happen on macos-intel.
-        if: runner.os != 'Windows'
-        uses: equipez/run-bash-command@v2
-        with:
-          timelimit: 180m
-          command: |
-            bash .github/scripts/install_llvm \
-              || { echo "Warning: LLVM Flang installation failed!!" >&2; exit 0; }
-      - name: Install LLVM Flang on Windows
-        if: runner.os == 'Windows'
+      - name: Install LLVM Flang
         shell: bash
         run: |
           bash .github/scripts/install_llvm \
             || { echo "Warning: LLVM Flang installation failed!!" >&2; exit 0; }
 
-          # Check where is clang_rt.builtins
-          ls -alR "/c/Program Files/LLVM/lib" || echo "LLVM/lib not found!!"
-          ARCH=$(flang -dumpmachine | cut -d- -f1)
-          echo "Flang target architecture: ${ARCH}"
-          echo "Looking for clang_rt.builtins*${ARCH} in /c/Program Files/LLVM/lib"
-          find "/c/Program Files/LLVM/lib" -name "clang_rt.builtins*$(ARCH)*" 2>/dev/null | sort -V | tail -n 1 || echo "clang_rt.builtins*${ARCH} not found!!"
-          echo "Looking for clang_rt.builtins* in /c/Program Files/LLVM/lib (the last one found will be printed)"
-          find "/c/Program Files/LLVM/lib" -name "clang_rt.builtins*" 2>/dev/null | sort -V | tail -n 1 || echo "clang_rt.builtins not found!!"
-          echo "Looking for clang_rt.builtins* in /c/Program Files/LLVM/lib (all found will be printed)"
-          find "/c/Program Files/LLVM/lib" -name "clang_rt.builtins*" 2>/dev/null || echo "clang_rt.builtins not found!!"
+          # On Windows, check where is clang_rt.builtins
+          if [[ "$RUNNER_OS" == "Windows" ]] ; then
+            ls -alR "/c/Program Files/LLVM/lib" || echo "LLVM/lib not found!!"
+            ARCH=$(flang -dumpmachine | cut -d- -f1)
+            echo "Flang target architecture: ${ARCH}"
+            echo "Looking for clang_rt.builtins*${ARCH} in /c/Program Files/LLVM/lib"
+            find "/c/Program Files/LLVM/lib" -name "clang_rt.builtins*$(ARCH)*" 2>/dev/null | sort -V | tail -n 1 || echo "clang_rt.builtins*${ARCH} not found!!"
+            echo "Looking for clang_rt.builtins* in /c/Program Files/LLVM/lib (the last one found will be printed)"
+            find "/c/Program Files/LLVM/lib" -name "clang_rt.builtins*" 2>/dev/null | sort -V | tail -n 1 || echo "clang_rt.builtins not found!!"
+            echo "Looking for clang_rt.builtins* in /c/Program Files/LLVM/lib (all found will be printed)"
+            find "/c/Program Files/LLVM/lib" -name "clang_rt.builtins*" 2>/dev/null || echo "clang_rt.builtins not found!!"
+          fi
 
       - name: Revise maxtr
         # This is to see whether "GitHub Actions xx lost communication with the server" was caused
@@ -168,18 +161,6 @@ jobs:
             fi
           fi
           ##########################################################################################
-
-          # On macos-intel, the installation of LLVM Flang with Homebrew may fail. If so and if the
-          # current day is not divisible by 3, then we skip the test.
-          if ! type flang >/dev/null 2>&1 ; then
-            if [[ ${{ runner.os }} == macOS && ${{ runner.arch }} == X64 && $(( $(date +%-d) % 3 )) -ne 0 ]] ; then
-              echo "Warning: flang not found!! Skipping the test." >&2
-              exit 0
-            else
-              echo "Error: flang not found!! Skipping the test." >&2
-              exit 1
-            fi
-          fi
 
           export FFLAGS=${{ matrix.fflags }}
           export TESTDIM=${{ matrix.testdim }}
