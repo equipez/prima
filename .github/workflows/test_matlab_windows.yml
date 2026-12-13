@@ -23,10 +23,9 @@ jobs:
         os: [windows-2022, windows-latest]
         matlab: [R2023a, R2024a, latest]  # The earliest and latest supported versions of MATLAB
         compiler: [mingw] #,intel
-        # mingw 6.4, 7.5, 8.1 work
-        #mingw: [9.4, 10.3, 11.2, 12.2, 13.2, 14.2, 15.2]
-        mingw: [11.2, 12.1]
-        #mingw: [6.4, 7.5, 8.5, 9.4, 10.3, 11.2.0.07112021, 12.1]
+        # 11.2 and 12.1 are the boundary versions in https://github.com/libprima/prima/issues/296
+        # and https://github.com/libprima/prima/pull/321
+        mingw: [11.2, 12.1, latest]
         exclude:
           # # As of 20260507 and MATLAB R2026a, MEX does not work on windows-latest with Intel
           # # compilers due to the version of MS Visual Studio, which is Visual Studio 2026 on
@@ -120,8 +119,12 @@ jobs:
       - name: Install MinGW on Windows
         shell: bash
         if: startsWith(matrix.os, 'windows') && matrix.compiler == 'mingw'
-        #run: choco install mingw -y --no-progress && choco upgrade mingw -y --no-progress
-        run: choco install mingw --version=${{ matrix.mingw }} -y --no-progress
+        run: |
+          if [[ "${{ matrix.mingw }}" == "latest" ]]; then
+              choco install mingw -y --no-progress && choco upgrade mingw -y --no-progress
+          else
+              choco install mingw --version=${{ matrix.mingw }} -y --no-progress
+          fi
 
       - name: Set up MATLAB
         uses: matlab-actions/setup-matlab@v3.0.1
