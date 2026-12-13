@@ -1,6 +1,9 @@
-# Configuration related to self-hosted runner.
+# actionlint uses this key for additional runner labels, including GitHub-hosted
+# labels not yet recognized by its built-in list.
 self-hosted-runner:
-  # Labels of self-hosted runner in array of strings.
   labels:
+    # Self-hosted runners
     - nagfor
     - cmake_pi
+    # GitHub-hosted runner
+    - ubuntu-26.04-arm
