@@ -130,10 +130,21 @@ jobs:
           cache: true
           products: Parallel_Computing_Toolbox
 
+      - name: Enable MATLAB crash dumps
+        shell: pwsh
+        run: |
+          $dumpFolder = "$env:RUNNER_TEMP\matlab-dumps"
+          New-Item -ItemType Directory -Path $dumpFolder -Force | Out-Null
+          $key = 'HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\MATLAB.exe'
+          New-Item -Path $key -Force | Out-Null
+          New-ItemProperty -Path $key -Name DumpFolder -Value $dumpFolder -PropertyType ExpandString -Force | Out-Null
+          New-ItemProperty -Path $key -Name DumpType -Value 1 -PropertyType DWord -Force | Out-Null
+
       - name: Conduct the test
-        uses: matlab-actions/run-command@v3.1.1
+        id: matlab_test
+        uses: equipez/run-matlab-command@v3
         with:
-          startup-options: -nodesktop
+          timelimit: 320m
           command: |
             if strcmpi('${{ matrix.compiler }}', 'mingw')
                 if exist('C:\ProgramData\mingw64\mingw64', 'dir')
@@ -150,3 +161,37 @@ jobs:
             test_classical = true;
             verbose = true;
             testprima_ex(test_classical, verbose);
+
+      - name: Display MATLAB crash diagnostics
+        if: ${{ failure() && steps.matlab_test.outcome == 'failure' }}
+        shell: pwsh
+        run: |
+          $dumps = Get-ChildItem -Path $env:TEMP, $env:USERPROFILE -Filter 'matlab_crash_dump*' -File -ErrorAction SilentlyContinue |
+              Where-Object { $_.Extension -ne '.dmp' }
+          if ($dumps) {
+              $dumps | ForEach-Object {
+                  Write-Host "MATLAB crash report: $($_.FullName)"
+                  Get-Content -LiteralPath $_.FullName
+              }
+          } else {
+              Write-Host 'No MATLAB crash report found.'
+          }
+          $cdb = "${env:ProgramFiles(x86)}\Windows Kits\10\Debuggers\x64\cdb.exe"
+          $minidumps = Get-ChildItem -Path "$env:RUNNER_TEMP\matlab-dumps" -Filter '*.dmp' -File -ErrorAction SilentlyContinue
+          if ((Test-Path $cdb) -and $minidumps) {
+              $minidumps | ForEach-Object { & $cdb -z $_.FullName -c '.ecxr; k; lm; q' }
+          } else {
+              Write-Host 'Windows crash dump or debugger not found.'
+          }
+          Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='Application Error'; StartTime=(Get-Date).AddHours(-1)} -ErrorAction SilentlyContinue |
+              Where-Object { $_.Message -match 'MATLAB' } |
+              Select-Object -First 5 | Format-List TimeCreated, Message
+
+      - name: Upload MATLAB crash dumps
+        if: ${{ always() && steps.matlab_test.outcome == 'failure' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: matlab-crash-dump-${{ matrix.os }}-${{ matrix.matlab }}-${{ matrix.compiler }}-${{ matrix.mingw }}
+          path: ${{ runner.temp }}/matlab-dumps/*.dmp
+          if-no-files-found: warn
+          retention-days: 7

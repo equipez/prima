@@ -94,7 +94,7 @@ CMN_FPRINTF90 := fprint.f90
 COMMON_SRC := $(shell sed "s/^/\.\/common\//" $(COMMON_DIR)/ffiles.txt)
 COMMON_SRC := $(subst $(CMN_FPRINTF90),$(MEX_FPRINTF90),$(COMMON_SRC))  # Use MEX_FPRINTF90 instead of CMN_FPRINTF90.
 SOLVER_SRC := $(shell sed "s/^/\.\/$(SOLVER)\//" $(SOLVER_DIR)/ffiles.txt)
-MEXGATE_SRC := fmxapi.F90 cbfun.F90 $(SOLVER)_mex.F90
+MEXGATE_SRC := fmxapi.F90 cbfun.F90 setlocale_wrapper.f90 $(SOLVER)_mex.F90
 SRC := $(COMMON_SRC) $(SOLVER_SRC) $(MEXGATE_SRC)
 
 # Headers.
