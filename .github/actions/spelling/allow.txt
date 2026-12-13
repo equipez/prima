@@ -2571,3 +2571,16 @@ FCFLAGS
 patchelf
 inputf
 aof
+ath
+BATCHC
+BLOWEYC
+cdb
+dmp
+DWord
+ecxr
+HATFLDC
+HKLM
+iteral
+minidumps
+pwsh
+roperty

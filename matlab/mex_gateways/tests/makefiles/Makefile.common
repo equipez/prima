@@ -569,6 +569,7 @@ $(TESTS) $(TESTS_INT):
 	| grep -v "warning: future releases of the clang compiler will prefer GCC installations containing libstdc" \
 	| grep -v "Warning: Obsolescent feature: Old-style character" \
 	| grep -v "\[-Wgcc-install-dir-libstdcxx\]" \
+	| grep -v "Warning (167): PRIVATE module procedure 'wrap_setlocale' at (1) is never invoked" \
 	| tee -a "$(LOG_DIR)/$@.log"
 	@bash $(CHCKTST) --error "$(LOG_DIR)/$@.log"
 	@bash $(CHCKTST) --warning "$(LOG_DIR)/$@.log"

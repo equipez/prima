@@ -28,10 +28,16 @@ MESSAGEF90="message.f90"
 MESSAGE="$DIR/common/$MESSAGEF90"
 COBYLB="$DIR/cobyla/cobylb.f90"
 CONSTS="$DIR/common/consts.F90"
+SETLOCALE="$DIR/setlocale_wrapper.f90"
 
 if ! basename "$DIR" | grep -q ".test\|test." || ! [[ -d "$DIR" ]] ; then
     printf "\n%s is not a testing directory.\n\nExit.\n\n" "$DIR"
     exit 1
+fi
+
+# Empty the file SETLOCALE, which contains c-binding code that is not supported by sunf95.
+if [[ -f "$SETLOCALE" ]] ; then
+    printf "end" > "$SETLOCALE"
 fi
 
 sed -i "s/^\s*public :: int\s*$/public :: logical_to_int/" "$LINALG"

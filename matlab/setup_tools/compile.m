@@ -163,16 +163,25 @@ if ismac && contains(compiler_manufacturer, 'intel')  % macOS with Intel compile
     linker_options = append_flags('LDFLAGSVER', '-undefined dynamic_lookup');
 end
 
-% Zaikun 20261213: The following circumvents a bug of MinGW 12--16 that causes MATLAB to crash during
-% formatted I/O of MEX functions. Briefly speaking, during formatted I/O, MinGW libgfortran may restore
-% a locale using a pointer invalidated by UCRT. We wrap setlocale to preserve the queried numeric locale.
-% We assume that MinGW 17 will fix this issue. Otherwise, revise the version range below when new
+% Zaikun 20261213: The following circumvents a bug of MinGW 12--16 that causes MATLAB to crash on
+% Windows during formatted I/O of MEX functions. Briefly speaking, during formatted I/O, MinGW
+% libgfortran may restore a locale using a pointer invalidated by UCRT. We wrap setlocale to
+% preserve the queried numeric locale. For details, see https://github.com/libprima/prima/pull/321.
+%
+% N.B.:
+% 1. We assume that MinGW 17 will fix this issue. Otherwise, revise the version range below when new
 % versions of MinGW are available.
-% For details, see https://github.com/libprima/prima/pull/321.
+% 2. This workaround makes the MEX functions thread-unsafe and recursion-unsafe due to a saved
+% module variable in setlocale_wrapper.f90. Thus we should apply it only when necessary.
 use_setlocale_wrapper = ispc && contains(compiler_manufacturer, 'gnu') && ...
     compiler_major_version >= 12 && compiler_major_version <= 16;
 if use_setlocale_wrapper
     linker_options = append_flags('FFLAGS', '-Wl,--wrap=setlocale');
+    if verbose
+        warning('prima:ThreadRecursionUnsafe', ...
+            ['MinGW 12--16 has a bug that causes MATLAB to crash on Windows during formatted I/O of MEX functions.\n', ...
+            '         PRIMA is adapted to circumvent this but it becomes thread-unsafe and recursion-unsafe.']);
+    end
 end
 
 % MEX options shared by all compiling processes below.
