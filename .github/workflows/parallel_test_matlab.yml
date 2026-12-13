@@ -35,16 +35,12 @@ jobs:
 
       # The matrix is the same as that of stress_test_matlab.yml
       matrix:
-        os: [ubuntu-latest, macos-26-intel, windows-latest]
+        os: [ubuntu-latest, windows-latest]
         matlab: [R2023a, latest]
         solver: [uobyqa, newuoa, bobyqa, lincoa, cobyla]
         use_system_libgcc: [true]  # Whether to use the system libgcc or the one shipped with MATLAB.
 
         exclude:
-          # MATLAB drops support for macOS on Intel starting from R2026a. We simply exclude the
-          # corresponding tests, as we have done extensive tests previously.
-          - os: macos-26-intel
-            matlab: latest
           # As of 20261212, MEX does not work on windows-latest below R2026b due to the version
           # of MS Visual Studio, which is Visual Studio 2026 on windows-latest as of 20260507.
           - os: windows-latest

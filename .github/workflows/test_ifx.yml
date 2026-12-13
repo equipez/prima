@@ -80,10 +80,6 @@ jobs:
         if: startsWith(matrix.os, 'ubuntu')
         run: bash .github/scripts/install_oneapi_linux.sh
 
-      - name: Install Intel oneAPI on macOS
-        if: startsWith(matrix.os, 'macos')
-        run: bash .github/scripts/install_oneapi_macos.sh
-
       - name: Conduct the test; treat timeout as SUCCESS (exit 0)
         uses: equipez/run-bash-command@v2
         with:
