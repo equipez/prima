@@ -29,6 +29,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:  # At most 256 combinations are allowed.
+        # We do not test macos-intel, as the installation of LLVM on macos-intel often fails, and
+        # macos-intel is phasing out anyway.
         os: [ubuntu-latest, ubuntu-26.04-arm, macos-latest, windows-latest, windows-11-arm]
         solver: [newuoa, cobyla, lincoa, bobyqa, uobyqa]
         fflags: [-O1, -O2, -g, -fast]  # We omit -O3, or there would be too many combinations!
