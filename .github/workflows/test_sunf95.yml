@@ -85,7 +85,7 @@ jobs:
           $SEDI "s|\$(TST)_.*r16_d[0,1]_tst||g" Makefile.common && cat Makefile.common
 
       - name: Conduct the test; treat timeout as SUCCESS (exit 0)
-        uses: equipez/run-bash-command@v2
+        uses: equipez/run-bash-command@v3
         with:
           timelimit: 320m
           command: |

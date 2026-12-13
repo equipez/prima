@@ -166,7 +166,7 @@ jobs:
 
 
       - name: Conduct the test
-        uses: equipez/run-matlab-command@v2
+        uses: equipez/run-matlab-command@v3
         with:
           timelimit: 320m
           command: |

@@ -64,6 +64,7 @@ if strcmpi(precision, 'date')  % Use the date to determine the precision
             options.precision = 'quadruple';
         end
     end
+    precision = options.precision;
 end
 
 % Set up the solver

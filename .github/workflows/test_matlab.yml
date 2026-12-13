@@ -192,7 +192,7 @@ jobs:
 
       - name: Conduct the test; treat timeout as SUCCESS (exit 0). Only for macOS on Intel.
         if: ${{ runner.os == 'macOS' && runner.arch == 'X64' }}
-        uses: equipez/run-matlab-command@v2
+        uses: equipez/run-matlab-command@v3
         with:
           timelimit: 320m
           command: |

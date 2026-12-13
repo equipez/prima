@@ -163,7 +163,7 @@ jobs:
           cat compile.m
 
       - name: Conduct the test; treat timeout as SUCCESS (exit 0)
-        uses: equipez/run-matlab-command@v2
+        uses: equipez/run-matlab-command@v3
         with:
           timelimit: 320m
           command: |

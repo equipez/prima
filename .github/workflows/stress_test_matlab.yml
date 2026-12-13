@@ -32,11 +32,17 @@ jobs:
       fail-fast: false
 
       matrix:
-        os: [ubuntu-latest]  # We do not test on Windows because run-matlab-command does not support it.
+        os: [ubuntu-latest, windows-latest]
         matlab: [R2023a, latest]
         solver: [uobyqa, newuoa, bobyqa, lincoa, cobyla]
         use_system_libgcc: [true]  # Whether to use the system libgcc or the one shipped with MATLAB.
         test: [normal, tough]
+
+        exclude:
+          # As of 20261212, MEX does not work on windows-latest below R2026b due to the version
+          # of MS Visual Studio, which is Visual Studio 2026 on windows-latest as of 20260507.
+          - os: windows-latest
+            matlab: R2023a
 
     steps:
 
@@ -194,7 +200,7 @@ jobs:
           cat compile.m
 
       - name: Conduct the test; treat timeout as SUCCESS (exit 0)
-        uses: equipez/run-matlab-command@v2
+        uses: equipez/run-matlab-command@v3
         with:
           timelimit: 320m
           command: |

@@ -169,9 +169,8 @@ jobs:
           $SEDI "s|function p_norm(x, p) result(y)|function p_norm(x, p) result(y)\nuse, non_intrinsic :: string_mod, only : num2str|" linalg.f90
           cat linalg.f90
 
-      - name: Conduct the test; treat timeout as SUCCESS (exit 0). Only for non-Windows.
-        if: runner.os != 'Windows'
-        uses: equipez/run-bash-command@v2
+      - name: Conduct the test; treat timeout as SUCCESS (exit 0)
+        uses: equipez/run-bash-command@v3
         with:
           timelimit: 320m
           command: |
@@ -188,40 +187,15 @@ jobs:
             echo "FFLAGS=$FFLAGS"
             echo "FFLAGS=$FFLAGS" >> "$GITHUB_ENV"
 
-            cd "$ROOT_DIR"/fortran/tests && make gtest_${IK}_c.${{ matrix.solver }} && make gtest_${IK}.${{ matrix.solver }}
+            # On Windows, run only the examples. The extensive tests rely on Unix
+            # symlinks and quoting in Makefile.common that do not work on Windows.
+            if [[ "$RUNNER_OS" != Windows ]]; then
+                cd "$ROOT_DIR"/fortran/tests && make gtest_${IK}_c.${{ matrix.solver }} && make gtest_${IK}.${{ matrix.solver }}
+            fi
 
             cd "$ROOT_DIR"/fortran/examples/${{ matrix.solver }}
             export EXAMPLE_NUM=1 && make clean && make gtest
             export EXAMPLE_NUM=2 && make clean && make gtest
-
-      - name: Conduct the test on Windows
-        if: runner.os == 'Windows'
-        shell: bash  # Important; otherwise, `<` will not work on Windows.
-        run: |
-          # 20260213: We skip the extensive test on Windows due to the following reasons. The
-          # examples will still be tested on Windows.
-          # 0. It is quite difficult to debug on Windows. We choose to develop and debug the code on
-          # Linux and macOS, and only run a quick test on Windows to see whether it works at all.
-          # 1. Windows does not support the symlink of Linux. Makefile will fail when copying source files.
-          # 2. Makefile.common does not work on Windows for the moment due to quotation marks.
-          # Nevertheless, we should still define IK etc., as they will be used when defining the artifact names.
-
-          IK=i$(( 2**(1 + $(date +%-d) % 3) ))
-          echo "IK=${IK}"
-          echo "IK=${IK}" >> "$GITHUB_ENV"
-          # Use $(( )) rather than $(expr ). See https://unix.stackexchange.com/questions/63166/bash-e-exits-when-let-or-expr-evaluates-to-0
-          export TESTDIM=${{ matrix.testdim }}
-          echo "TESTDIM=$TESTDIM" >> "$GITHUB_ENV"
-          FFLAGS=-O$(($(date +%-d) % 5))
-          FFLAGS=${FFLAGS/O0/g}
-          FFLAGS=${FFLAGS/O4/fast}
-          export FFLAGS
-          echo "FFLAGS=$FFLAGS"
-          echo "FFLAGS=$FFLAGS" >> "$GITHUB_ENV"
-
-          cd "$ROOT_DIR"/fortran/examples/${{ matrix.solver }}
-          export EXAMPLE_NUM=1 && make clean && make gtest
-          export EXAMPLE_NUM=2 && make clean && make gtest
 
       - name: Store artifacts
         uses: actions/upload-artifact@v7

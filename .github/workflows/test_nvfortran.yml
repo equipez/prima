@@ -83,7 +83,7 @@ jobs:
       #     cat trustregion.f90
 
       - name: Conduct the test; treat timeout as SUCCESS (exit 0)
-        uses: equipez/run-bash-command@v2
+        uses: equipez/run-bash-command@v3
         with:
           timelimit: 320m
 #          command: |
