@@ -167,7 +167,6 @@ end
 % Windows during formatted I/O of MEX functions. Briefly speaking, during formatted I/O, MinGW
 % libgfortran may restore a locale using a pointer invalidated by UCRT. We wrap setlocale to
 % preserve the queried numeric locale. For details, see https://github.com/libprima/prima/pull/321.
-%
 % N.B.:
 % 1. We assume that MinGW 17 will fix this issue. Otherwise, revise the version range below when new
 % versions of MinGW are available.
@@ -207,6 +206,10 @@ common_mex_options = {verbose_option, compiler_options, linker_options};
 % https://stackoverflow.com/questions/79705107/fortran-implementating-a-parametrized-objective-function-without-using-module-v
 % When both gfortran and libgcc being used are of version 14+ (the latter depends on MATLAB),
 % -ftrampoline-impl=heap will be included in extra_compiler_options, and the problem will disappear.
+% TODO 20261214: Does this problem exist on Windows with MinGW? If yes, we need to add a similar
+% workaround for Windows. If not, we should remove the workaround for Windows with MinGW by the next
+% line:
+% matlab_supports_ip = isMATLABReleaseOlderThan('R2025a') || ispc || ismac;
 matlab_supports_ip = isMATLABReleaseOlderThan('R2025a');
 compiler_supports_ip = (~contains(compiler_manufacturer, 'gnu') || contains(compiler_options, '-ftrampoline-impl=heap'));
 support_internal_procedures = (matlab_supports_ip || compiler_supports_ip);
