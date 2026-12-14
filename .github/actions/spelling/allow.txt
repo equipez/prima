@@ -2584,3 +2584,4 @@ iteral
 minidumps
 pwsh
 roperty
+defsym

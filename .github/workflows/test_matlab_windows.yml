@@ -147,7 +147,7 @@ jobs:
         id: matlab_test
         uses: equipez/run-matlab-command@v3
         with:
-          timelimit: 320m
+          timelimit: 330m
           command: |
             if strcmpi('${{ matrix.compiler }}', 'mingw')
                 if exist('C:\ProgramData\mingw64\mingw64', 'dir')

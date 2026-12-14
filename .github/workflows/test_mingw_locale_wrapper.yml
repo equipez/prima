@@ -1,0 +1,65 @@
+name: Test MinGW locale wrapper
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test MinGW ${{ matrix.mingw }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-latest]
+        mingw: [12.1, latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6.0.2
+
+      - name: Install MinGW
+        shell: bash
+        run: |
+          if [[ "${{ matrix.mingw }}" == "latest" ]]; then
+              choco install mingw -y --no-progress && choco upgrade mingw -y --no-progress
+          else
+              choco install mingw --version=${{ matrix.mingw }} -y --no-progress
+          fi
+
+      - name: Set up MATLAB
+        uses: matlab-actions/setup-matlab@v3.0.1
+        with:
+          release: latest
+
+      - name: Generate intersection-form locale wrapper
+        uses: equipez/run-matlab-command@v3
+        with:
+          command: |
+            wrapper_dir = fullfile(getenv('RUNNER_TEMP'), 'locale-wrapper');
+            mkdir(wrapper_dir);
+            copyfile(fullfile(pwd(), 'matlab', 'mex_gateways', 'setlocale_wrapper.f90'), wrapper_dir);
+            addpath(fullfile(pwd(), 'matlab', 'setup_tools'));
+            interform(wrapper_dir);
+
+      - name: Test MinGW locale interception
+        shell: bash
+        run: |
+          if [[ -d /c/ProgramData/mingw64/mingw64/bin ]]; then
+              MINGW_BIN=/c/ProgramData/mingw64/mingw64/bin
+          else
+              MINGW_BIN=/c/ProgramData/chocolatey/lib/mingw/tools/install/mingw64/bin
+          fi
+          cd "$RUNNER_TEMP"
+          "$MINGW_BIN/gcc.exe" -c "$GITHUB_WORKSPACE/matlab/mex_gateways/tests/setlocale_import.c" -o setlocale_import.o
+          for wrapper in "$GITHUB_WORKSPACE/matlab/mex_gateways/setlocale_wrapper.f90" \
+              "$RUNNER_TEMP/locale-wrapper/.interform/setlocale_wrapper.f"; do
+              "$MINGW_BIN/gfortran.exe" -static -fdefault-integer-8 "$wrapper" \
+                  "$GITHUB_WORKSPACE/matlab/mex_gateways/tests/test_setlocale_wrapper.f90" setlocale_import.o \
+                  -Wl,--wrap=setlocale,--wrap=__imp_setlocale,--defsym,__wrap___imp_setlocale=prima_setlocale_import \
+                  -o test_setlocale_wrapper.exe
+              ./test_setlocale_wrapper.exe
+          done
