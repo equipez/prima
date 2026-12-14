@@ -50,6 +50,9 @@ interface
 end interface
 
 ! MinGW may call via __imp_setlocale, which must point to a function pointer, not the function.
+! N.B.: We rely on MinGW (gfortran) to emit prima_setlocale_import as a statically initialized
+! function pointer without module name mangling. This behavior is supported by the MinGW 12--16
+! implementation but is NOT guaranteed by the Fortran standard.
 procedure(original_setlocale), pointer, public, bind(c) :: prima_setlocale_import => wrap_setlocale
 
 contains
