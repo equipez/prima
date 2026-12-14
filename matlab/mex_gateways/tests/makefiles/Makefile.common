@@ -97,6 +97,13 @@ SOLVER_SRC := $(shell sed "s/^/\.\/$(SOLVER)\//" $(SOLVER_DIR)/ffiles.txt)
 MEXGATE_SRC := fmxapi.F90 cbfun.F90 setlocale_wrapper.f90 $(SOLVER)_mex.F90
 SRC := $(COMMON_SRC) $(SOLVER_SRC) $(MEXGATE_SRC)
 
+# The MinGW-only wrapper triggers ifx error #6303 on the procedure pointer initializer.
+xtest_%: SRC := $(filter-out setlocale_wrapper.f90,$(SRC))
+# It triggers an internal compiler error of g95.
+9test_%: SRC := $(filter-out setlocale_wrapper.f90,$(SRC))
+# sunf90 does not recognize some variables in iso_c_binding.
+stest_%: SRC := $(filter-out setlocale_wrapper.f90,$(SRC))
+
 # Headers.
 # N.B.: If we define COMMON as "./common/", then, when adapting the header, sed will complain
 # that"./common//*.h" cannot be found on macOS.

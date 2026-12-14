@@ -20,7 +20,7 @@ module setlocale_wrapper_mod
 ! is intentional; the linker can use it without exposing it as part of the Fortran module’s API.
 !--------------------------------------------------------------------------------------------------!
 
-use iso_c_binding, only: c_char, c_int, c_size_t
+use, intrinsic :: iso_c_binding, only: c_char, c_int, c_size_t
 implicit none
 private
 
@@ -32,7 +32,7 @@ interface
     ! The interface for the C strlen function, which returns the length of a null-terminated string,
     ! not including the null terminator.
     function c_strlen(string) result(length) bind(c, name="strlen")
-    use iso_c_binding, only: c_ptr, c_size_t
+    use, intrinsic :: iso_c_binding, only: c_ptr, c_size_t
     type(c_ptr), value, intent(in) :: string
     integer(c_size_t) :: length
     end function c_strlen
@@ -42,7 +42,7 @@ interface
     ! fixed-form procedure-pointer declaration. `original_setlocale` is only a Fortran name;
     ! BIND(C) still maps it to __real_setlocale, the linker symbol for the original C function.
     function original_setlocale(category, locale) result(result) bind(c, name="__real_setlocale")
-    use iso_c_binding, only: c_int, c_ptr
+    use, intrinsic :: iso_c_binding, only: c_int, c_ptr
     integer(c_int), value, intent(in) :: category
     type(c_ptr), value, intent(in) :: locale
     type(c_ptr) :: result
@@ -59,7 +59,7 @@ function copy_numeric_locale(locale_name) result(saved_locale)
 ! This function copies the null-terminated locale name at LOCALE_NAME into the saved buffer and
 ! returns a pointer to the copy, or a null pointer if the input is null or the name is too long.
 !--------------------------------------------------------------------------------------------------!
-use iso_c_binding, only: c_associated, c_char, c_f_pointer, c_loc, c_null_ptr, c_ptr, c_size_t
+use, intrinsic :: iso_c_binding, only: c_associated, c_char, c_f_pointer, c_loc, c_null_ptr, c_ptr, c_size_t
 implicit none
 
 ! Inputs
@@ -92,7 +92,7 @@ function wrap_setlocale(category, locale) result(result) bind(c, name="__wrap_se
 ! This function calls the original C setlocale and preserves successful LC_NUMERIC query results in
 ! the saved buffer so that libgfortran can safely restore the locale after formatted I/O.
 !--------------------------------------------------------------------------------------------------!
-use iso_c_binding, only: c_associated, c_int, c_ptr
+use, intrinsic :: iso_c_binding, only: c_associated, c_int, c_ptr
 implicit none
 
 ! Inputs
