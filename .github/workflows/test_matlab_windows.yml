@@ -25,7 +25,8 @@ jobs:
         compiler: [mingw] #,intel
         # 11.2 and 12.1 are the boundary versions in https://github.com/libprima/prima/issues/296
         # and https://github.com/libprima/prima/pull/321
-        mingw: [11.2, 12.1, latest]
+        #mingw: [11.2, 12.1, latest]
+        mingw: [11.2, 12.1, 13.2, 14.2, 15.2, latest]
         exclude:
           # # As of 20260507 and MATLAB R2026a, MEX does not work on windows-latest with Intel
           # # compilers due to the version of MS Visual Studio, which is Visual Studio 2026 on
