@@ -55,7 +55,7 @@ jobs:
           path: .github/scripts
 
       - name: Miscellaneous setup
-        run: bash .github/scripts/misc_setup
+        run: bash .github/scripts/misc_setup -skiplib
 
       - name: Revise fmxapi.F90
         shell: bash
@@ -110,7 +110,7 @@ jobs:
       - name: Conduct the test
         uses: equipez/run-matlab-command@v3
         with:
-          timelimit: 320m
+          timelimit: 300m
           command: |
             cd matlab/tests;
             test_classical = true;
