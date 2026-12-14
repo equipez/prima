@@ -21,7 +21,8 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-2022, windows-latest]
-        matlab: [R2023a, R2024a, latest]  # The earliest and latest supported versions of MATLAB
+        #matlab: [R2023a, R2024a, latest]  # The earliest and latest supported versions of MATLAB
+        matlab: [R2023a, R2024a, R2024b, R2025a, R2025b, R2026a, R2026b, latest]  # The earliest and latest supported versions of MATLAB
         compiler: [mingw] #,intel
         # 11.2 and 12.1 are the boundary versions in https://github.com/libprima/prima/issues/296
         # and https://github.com/libprima/prima/pull/321
