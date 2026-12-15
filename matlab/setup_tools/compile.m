@@ -76,7 +76,7 @@ end
 compiler_configurations = mex.getCompilerConfigurations('fortran', 'selected');
 compiler_manufacturer = lower(compiler_configurations.Manufacturer);
 % Get the major version of the compiler. `sscanf(..., '%d')` stops at the first non-digit, so it
-% works for ‘14’, ‘14.1’, ‘14.1.2’, etc.
+% works for '14', '14.1', '14.1.2', etc.
 compiler_major_version = sscanf(compiler_configurations.Version, '%d');
 if isempty(compiler_major_version)
     compiler_major_version = NaN;  % Failed to get the version number
@@ -131,7 +131,7 @@ elseif contains(compiler_manufacturer, 'intel')  % Intel compiler
         extra_compiler_options = [extra_compiler_options, ' -g -heap-arrays -assume recursion'];
     end
 elseif contains(compiler_manufacturer, 'nag')  % NAG compiler
-    extra_compiler_options = [extra_compiler_options, ' -g'];
+    extra_compiler_options = [extra_compiler_options, ' -g -recursive -thread_safe'];
 else
     warning('prima:UnrecognizedCompiler', 'Unrecognized compiler %s. The package may not work.', ...
         compiler_configurations.Name);
@@ -208,11 +208,15 @@ common_mex_options = {verbose_option, compiler_options, linker_options};
 % https://stackoverflow.com/questions/79705107/fortran-implementating-a-parametrized-objective-function-without-using-module-v
 % When both gfortran and libgcc being used are of version 14+ (the latter depends on MATLAB),
 % -ftrampoline-impl=heap will be included in extra_compiler_options, and the problem will disappear.
-% TODO 20261214: Does this problem exist on Windows with MinGW? If yes, we need to add a similar
-% workaround for Windows. If not, we should remove the workaround for Windows with MinGW by the next
-% line:
+%
+% Zaikun 20261215:
+% MinGW on Window also has the problem of executable stacks when handling internal procedures, yet
+% MATLAB R2025a+ does not segfault on Windows as of 20261215. The above mentioned MathWorks answer
+% 2179869 explicitly says that the problem is on Linux only. So we do not need to worry about
+% Windows. On macOS, the problem does not exist either as of 20261215, because the Fortran
+% compilers supported on macOS (nagfor 7.2+ and ifx 2025.2+) do not have the problem of executable
+% stacks when handling internal procedures.
 matlab_supports_ip = isMATLABReleaseOlderThan('R2025a') || ispc || ismac;
-%matlab_supports_ip = isMATLABReleaseOlderThan('R2025a');
 compiler_supports_ip = (~contains(compiler_manufacturer, 'gnu') || contains(compiler_options, '-ftrampoline-impl=heap'));
 support_internal_procedures = (matlab_supports_ip || compiler_supports_ip);
 if ~support_internal_procedures
