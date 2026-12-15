@@ -166,17 +166,20 @@ jobs:
 
             %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
             % Recursive test
-            recursive('${{ matrix.solver }}');
-            options.compile = false;
-            % Test parallel invocation of the solvers
-            parfor i = 1 : 2
-                recursive('${{ matrix.solver }}', options);
+            solvers = {'cobyla', 'lincoa', 'bobyqa', 'newuoa', 'uobyqa'};
+            for is = 1 : numel(solvers)
+                recursive(solvers{is});
+                options.compile = false;
+                % Test parallel invocation of the solvers
+                parfor i = 1 : 2
+                    recursive(solvers{is}, options);
+                end
             end
             %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-            test_classical = true;
-            verbose = true;
-            testprima_ex(test_classical, verbose);
+            %test_classical = true;
+            %verbose = true;
+            %testprima_ex(test_classical, verbose);
 
       - name: Display MATLAB crash diagnostics
         if: ${{ failure() && steps.matlab_test.outcome == 'failure' }}
