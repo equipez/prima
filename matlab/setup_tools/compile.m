@@ -211,8 +211,8 @@ common_mex_options = {verbose_option, compiler_options, linker_options};
 % TODO 20261214: Does this problem exist on Windows with MinGW? If yes, we need to add a similar
 % workaround for Windows. If not, we should remove the workaround for Windows with MinGW by the next
 % line:
-% matlab_supports_ip = isMATLABReleaseOlderThan('R2025a') || ispc || ismac;
-matlab_supports_ip = isMATLABReleaseOlderThan('R2025a');
+matlab_supports_ip = isMATLABReleaseOlderThan('R2025a') || ispc || ismac;
+%matlab_supports_ip = isMATLABReleaseOlderThan('R2025a');
 compiler_supports_ip = (~contains(compiler_manufacturer, 'gnu') || contains(compiler_options, '-ftrampoline-impl=heap'));
 support_internal_procedures = (matlab_supports_ip || compiler_supports_ip);
 if ~support_internal_procedures

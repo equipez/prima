@@ -163,6 +163,17 @@ jobs:
             end
             root_dir = pwd();
             cd(fullfile(root_dir, 'matlab/tests'));
+
+            %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+            % Recursive test
+            recursive('${{ matrix.solver }}', options);
+            options.compile = false;
+            % Test parallel invocation of the solvers
+            parfor i = 1 : 2
+                recursive('${{ matrix.solver }}', options);
+            end
+            %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
             test_classical = true;
             verbose = true;
             testprima_ex(test_classical, verbose);
