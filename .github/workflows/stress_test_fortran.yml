@@ -153,6 +153,7 @@ jobs:
         uses: equipez/run-bash-command@v3
         with:
           timelimit: 320m
+          signal: KILL  # Avoid macOS process-group probes failing after SIGTERM.
           command: |
             cd "$ROOT_DIR"/fortran/tests
             export TESTDIM=${{ matrix.testdim }}
