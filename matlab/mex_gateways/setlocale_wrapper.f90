@@ -10,9 +10,9 @@ module setlocale_wrapper_mod
 ! For details, see https://github.com/libprima/prima/pull/321.
 !
 ! N.B.:
-! 1. Due to the module variable numeric_locale, this module is NOT thread-safe or reentrant. This is
-! why we should apply this workaround only when necessary.
-! 2. the `wrap_setlocale` function is private to this module and inaccessible to other Fortran code
+! 1. Due to the module variable `numeric_locale`, this module is NOT thread-safe or reentrant. This
+! is why we should apply this workaround only when necessary.
+! 2. The `wrap_setlocale` function is private to this module and inaccessible to other Fortran code
 ! through `use setlocale_wrapper_mod`. However, it does not hide the C-linkage symbol declared by
 ! `bind(c, name="__wrap_setlocale")`. The linker uses that external symbol: `-Wl,--wrap=setlocale`
 ! redirects unresolved `setlocale` references to `__wrap_setlocale`, while the wrapper’s
