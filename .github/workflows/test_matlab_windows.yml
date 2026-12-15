@@ -166,7 +166,7 @@ jobs:
 
             %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
             % Recursive test
-            recursive('${{ matrix.solver }}', options);
+            recursive('${{ matrix.solver }}');
             options.compile = false;
             % Test parallel invocation of the solvers
             parfor i = 1 : 2
