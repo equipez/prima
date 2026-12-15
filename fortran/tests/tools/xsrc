@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# This script pre-processes the Fortran source code for ifx.
+
+DIR="$(realpath "$1")"
+SETLOCALE_WRAPPER="$DIR/setlocale_wrapper.f90"
+
+if ! basename "$DIR" | grep -q ".test\|test." || ! [[ -d "$DIR" ]] ; then
+    printf "\n%s is not a testing directory.\n\nExit.\n\n" "$DIR"
+    exit 1
+fi
+
+# The MinGW-only setlocale wrapper triggers ifx error #6303 on the procedure pointer initializer.
+# We remove the line that triggers the error from the wrapper before compiling the test code.
+# The signature of the line is "prima_setlocale_import => wrap_setlocale"
+if [[ -f "$SETLOCALE_WRAPPER" ]]; then
+    sed -i '/prima_setlocale_import => wrap_setlocale/d' "$SETLOCALE_WRAPPER"
+fi
+
+exit 0

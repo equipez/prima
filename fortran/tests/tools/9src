@@ -39,6 +39,7 @@ FMXAPIF90="fmxapi.F90"
 FMXAPI="$DIR/$FMXAPIF90"
 MESSAGEF90="message.f90"
 MESSAGE="$DIR/common/$MESSAGEF90"
+SETLOCALE_WRAPPER="$DIR/setlocale_wrapper.f90"
 
 
 if ! basename "$DIR" | grep -q ".test\|test." || ! [[ -d "$DIR" ]] ; then
@@ -161,6 +162,13 @@ if [[ -d "$DIR"/lincoa ]] ; then
     done
     sed -i -e '/amat = reshape(shape=shape(amat)/,+3d' "$DIR"/lincoa/lincoa.f90
     sed -i '/idmat/d' "$DIR"/lincoa/lincoa.f90
+fi
+
+# The MinGW-only setlocale wrapper triggers an internal compiler error of g95.
+# We remove the line that triggers the error from the wrapper before compiling the test code.
+# The signature of the line is "prima_setlocale_import => wrap_setlocale"
+if [[ -f "$SETLOCALE_WRAPPER" ]]; then
+    sed -i '/prima_setlocale_import => wrap_setlocale/d' "$SETLOCALE_WRAPPER"
 fi
 
 exit 0

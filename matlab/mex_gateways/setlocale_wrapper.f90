@@ -1,7 +1,7 @@
 module setlocale_wrapper_mod
 !--------------------------------------------------------------------------------------------------!
 ! This module wraps setlocale to circumvent a MinGW libgfortran issue that may crash MATLAB on
-! Windows during formatted I/O in MEX functions, which did happen with MinGW 12.1 (see
+! Windows during formatted I/O in MEX functions, which did happen with MinGW 12.1--16.2 (see
 ! https://github.com/libprima/prima/issues/296). Briefly speaking, libgfortran may save a pointer
 ! returned by setlocale before changing LC_NUMERIC; UCRT can invalidate that pointer before it is
 ! restored. We return a stable copy of the locale name. Names too long for the fixed buffer of size
@@ -50,9 +50,11 @@ interface
 end interface
 
 ! MinGW may call via __imp_setlocale, which must point to a function pointer, not the function.
-! N.B.: We rely on MinGW (gfortran) to emit prima_setlocale_import as a statically initialized
-! function pointer without module name mangling. This behavior is supported by the MinGW 12--16
-! implementation but is NOT guaranteed by the Fortran standard.
+! N.B.: We rely on MinGW (gfortran) to emit `prima_setlocale_import` as a statically initialized
+! function pointer without module name mangling. This behavior is NOT guaranteed by the Fortran
+! standard but has been verified in the GCC source code for all releases from 12.1.0 through
+! 16.2.0 (as of 20261215). Since this wrapper is only needed for MinGW 12--16, we tolerate this
+! nonstandard behavior and non-portability.
 procedure(original_setlocale), pointer, public, bind(c) :: prima_setlocale_import => wrap_setlocale
 
 contains
