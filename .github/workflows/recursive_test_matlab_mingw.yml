@@ -103,7 +103,6 @@ jobs:
 
       - name: Install MinGW on Windows
         shell: bash
-        if: startsWith(matrix.os, 'windows') && matrix.compiler == 'mingw'
         run: |
           if [[ "${{ matrix.mingw }}" == "latest" ]]; then
               choco install mingw -y --no-progress && choco upgrade mingw -y --no-progress
@@ -111,12 +110,12 @@ jobs:
               choco install mingw --version=${{ matrix.mingw }} -y --no-progress
           fi
 
-      - name: Set up MATLAB
+      - name: Set up MATLAB with optimization toolbox
         uses: matlab-actions/setup-matlab@v3.0.1
         with:
           release: ${{ matrix.matlab }}
           cache: true
-          products: Parallel_Computing_Toolbox
+          products: Optimization_Toolbox Parallel_Computing_Toolbox
 
       - name: Enable MATLAB crash dumps
         shell: pwsh
@@ -152,16 +151,14 @@ jobs:
             ver;
 
             % Set up MEX
-            if strcmpi('${{ matrix.compiler }}', 'mingw')
-                if exist('C:\ProgramData\mingw64\mingw64', 'dir')
-                    setenv('MW_MINGW64_LOC', 'C:\ProgramData\mingw64\mingw64');
-                elseif exist('C:\ProgramData\chocolatey\lib\mingw\tools\install\mingw64', 'dir')
-                    setenv('MW_MINGW64_LOC', 'C:\ProgramData\chocolatey\lib\mingw\tools\install\mingw64')
-                else
-                    error('MinGW is not found. Please check the installation path of MinGW and set MW_MINGW64_LOC environment variable accordingly.');
-                end
-                mex('-setup', '-v', 'fortran');
+            if exist('C:\ProgramData\mingw64\mingw64', 'dir')
+                setenv('MW_MINGW64_LOC', 'C:\ProgramData\mingw64\mingw64');
+            elseif exist('C:\ProgramData\chocolatey\lib\mingw\tools\install\mingw64', 'dir')
+                setenv('MW_MINGW64_LOC', 'C:\ProgramData\chocolatey\lib\mingw\tools\install\mingw64')
+            else
+                error('MinGW is not found. Please check the installation path of MinGW and set MW_MINGW64_LOC environment variable accordingly.');
             end
+            mex('-setup', '-v', 'fortran');
 
             root_dir = pwd();
             cd(fullfile(root_dir, 'matlab/tests'));

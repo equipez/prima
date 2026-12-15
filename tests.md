@@ -81,6 +81,7 @@ to distribute this large amount of tests to multiple Team accounts as follows.
 - [Tests](https://github.com/zequipe/prima/actions) at [zequipe/prima](https://github.com/zequipe/prima)
 
     - [![Parallel test, MATLAB](https://github.com/zequipe/prima/actions/workflows/parallel_test_matlab.yml/badge.svg)](https://github.com/zequipe/prima/actions/workflows/parallel_test_matlab.yml)
+    - [![Parallel test, MATLAB with MinGW](https://github.com/zequipe/prima/actions/workflows/parallel_test_matlab_mingw.yml/badge.svg)](https://github.com/zequipe/prima/actions/workflows/parallel_test_matlab_mingw.yml)
     - [![Recursive test, MATLAB](https://github.com/zequipe/prima/actions/workflows/recursive_test_matlab.yml/badge.svg)](https://github.com/zequipe/prima/actions/workflows/recursive_test_matlab.yml)
     - [![Recursive test, MATLAB with MinGW](https://github.com/zequipe/prima/actions/workflows/recursive_test_matlab_mingw.yml/badge.svg)](https://github.com/zequipe/prima/actions/workflows/recursive_test_matlab_mingw.yml)
     - [![Test Oracle sunf95](https://github.com/zequipe/prima/actions/workflows/test_sunf95.yml/badge.svg)](https://github.com/zequipe/prima/actions/workflows/test_sunf95.yml)

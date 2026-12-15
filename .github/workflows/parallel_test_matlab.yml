@@ -228,10 +228,35 @@ jobs:
             end
 
 
-      - name: Store artifacts
+      - name: Display MATLAB crash diagnostics
+        if: ${{ failure() && steps.matlab_test.outcome == 'failure' }}
+        shell: pwsh
+        run: |
+          $dumps = Get-ChildItem -Path $env:TEMP, $env:USERPROFILE -Filter 'matlab_crash_dump*' -File -ErrorAction SilentlyContinue |
+              Where-Object { $_.Extension -ne '.dmp' }
+          if ($dumps) {
+              $dumps | ForEach-Object {
+                  Write-Host "MATLAB crash report: $($_.FullName)"
+                  Get-Content -LiteralPath $_.FullName
+              }
+          } else {
+              Write-Host 'No MATLAB crash report found.'
+          }
+          $cdb = "${env:ProgramFiles(x86)}\Windows Kits\10\Debuggers\x64\cdb.exe"
+          $minidumps = Get-ChildItem -Path "$env:RUNNER_TEMP\matlab-dumps" -Filter '*.dmp' -File -ErrorAction SilentlyContinue
+          if ((Test-Path $cdb) -and $minidumps) {
+              $minidumps | ForEach-Object { & $cdb -z $_.FullName -c '.ecxr; k; lm; q' }
+          } else {
+              Write-Host 'Windows crash dump or debugger not found.'
+          }
+          Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='Application Error'; StartTime=(Get-Date).AddHours(-1)} -ErrorAction SilentlyContinue |
+              Where-Object { $_.Message -match 'MATLAB' } |
+              Select-Object -First 5 | Format-List TimeCreated, Message
+
+      - name: Upload MATLAB crash dumps
+        if: ${{ always() && steps.matlab_test.outcome == 'failure' }}
         uses: actions/upload-artifact@v7
-        if: always()  # Always run even if the workflow is canceled manually or due to overtime.
         with:
-          name: ${{ matrix.solver }}
-          path: |
-            matlab_crash_dump*
+          name: matlab-crash-dump-${{ matrix.os }}-${{ matrix.matlab }}-${{ matrix.compiler }}-${{ matrix.mingw }}
+          path: ${{ runner.temp }}/matlab-dumps/*.dmp
+          if-no-files-found: warn
