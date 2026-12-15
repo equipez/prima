@@ -36,10 +36,10 @@ jobs:
       # The matrix is the same as that of stress_test_matlab.yml
       matrix:
         os: [windows-latest]
-        matlab: [R2024b, R2025a, R2025b, R2026a, R2026b, latest]  # The latest five releases and "latest"
+        matlab: [R2024b, R2025a, R2025b, R2026a, R2026b, latest]  # The latest five releases plus "latest"
         solver: [uobyqa, newuoa, bobyqa, lincoa, cobyla]
         # 11.2 and 12.1 are the boundary versions in https://github.com/libprima/prima/issues/296
-        mingw: [11.2, 12.1, 14.2, 15.2, 16.2, latest]  # Five plus latest. Keep 11.2 and 12.1.
+        mingw: [11.2, 12.1, 14.2, 15.2, 16.2, latest]  # Five plus "latest". Keep 11.2 and 12.1.
 
     steps:
 
@@ -145,6 +145,7 @@ jobs:
 
 
       - name: Conduct the test
+        id: matlab_test
         uses: matlab-actions/run-command@v3.1.1
         with:
           command: |

@@ -1,4 +1,4 @@
-name: Test MATLAB, Windows
+name: Test MATLAB, Windows with MinGW
 
 on:
   # Trigger the workflow on push or pull request
@@ -21,25 +21,11 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-2022, windows-latest]
-        #matlab: [R2023a, R2024a, latest]  # The earliest and latest supported versions of MATLAB
-        matlab: [R2023a, R2024a, R2024b, R2025a, R2025b, R2026a, R2026b, latest]  # The earliest and latest supported versions of MATLAB
-        compiler: [mingw] #,intel
+        matlab: [R2024b, R2025a, R2025b, R2026a, R2026b, latest]  # The latest five plus latest
+        compiler: [mingw]
         # 11.2 and 12.1 are the boundary versions in https://github.com/libprima/prima/issues/296
         # and https://github.com/libprima/prima/pull/321
-        #mingw: [11.2, 12.1, latest]
-        mingw: [11.2, 12.1, 12.2, 13.2, 14.2, 15.2, 16.2, latest]
-        exclude:
-          # # As of 20260507 and MATLAB R2026a, MEX does not work on windows-latest with Intel
-          # # compilers due to the version of MS Visual Studio, which is Visual Studio 2026 on
-          # # windows-latest as of 20260507.
-          # - os: windows-latest
-          #   compiler: intel
-          # # The earliest version of MATLAB supporting OneAPI is R2023a.
-          # - matlab: R2024a
-          #   compiler: intel
-          # The earliest version of MATLAB supporting MinGW is R2024a.
-          - matlab: R2023a
-            compiler: mingw
+        mingw: [11.2, 12.1, 14.2, 15.2, 16.2, latest]  # Five plus latest. Keep 11.2 and 12.1.
 
     steps:
 
@@ -110,10 +96,6 @@ jobs:
           echo "ONEAPI_VERSION=$ONEAPI_VERSION" >> $GITHUB_ENV
           echo "ONEAPI_VERSION:" $ONEAPI_VERSION
 
-      - name: Install Intel oneAPI on macOS
-        if: startsWith(matrix.os, 'macos')
-        run: bash .github/scripts/install_oneapi_macos.sh $ONEAPI_VERSION
-
       - name: Install Intel oneAPI on Windows
         if: startsWith(matrix.os, 'windows') && matrix.compiler == 'intel'
         run: cmd.exe "/K" '".github\scripts\install_oneapi_windows.bat %ONEAPI_VERSION%"'
@@ -163,23 +145,10 @@ jobs:
             end
             root_dir = pwd();
             cd(fullfile(root_dir, 'matlab/tests'));
+            test_classical = true;
+            verbose = true;
+            testprima_ex(test_classical, verbose);
 
-            %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-            % Recursive test
-            solvers = {'cobyla', 'lincoa', 'bobyqa', 'newuoa', 'uobyqa'};
-            for is = 1 : numel(solvers)
-                recursive(solvers{is});
-                options.compile = false;
-                % Test parallel invocation of the solvers
-                parfor i = 1 : 2
-                    recursive(solvers{is}, options);
-                end
-            end
-            %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-            %test_classical = true;
-            %verbose = true;
-            %testprima_ex(test_classical, verbose);
 
       - name: Display MATLAB crash diagnostics
         if: ${{ failure() && steps.matlab_test.outcome == 'failure' }}
@@ -213,4 +182,3 @@ jobs:
           name: matlab-crash-dump-${{ matrix.os }}-${{ matrix.matlab }}-${{ matrix.compiler }}-${{ matrix.mingw }}
           path: ${{ runner.temp }}/matlab-dumps/*.dmp
           if-no-files-found: warn
-          retention-days: 7

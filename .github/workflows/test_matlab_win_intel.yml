@@ -1,0 +1,181 @@
+name: Test MATLAB, Windows with Intel onaAPI
+
+on:
+  # Trigger the workflow on push or pull request
+  push:
+  workflow_dispatch:
+    inputs:
+      git-ref:
+        description: Git Ref (Optional)
+        required: false
+
+# Show the git ref in the workflow name if it is invoked manually.
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('Manual run {0}', inputs.git-ref) || '' }}
+
+
+jobs:
+  test:
+    name: Test MATLAB
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-latest]
+        matlab: [R2023a, latest]  # The earliest and latest supported versions of MATLAB
+        compiler: [intel]
+
+    steps:
+
+      - name: Set http.postBuffer and core.compression
+        # This is a workaround for random "early EOF" of checkout.
+        # See https://github.com/actions/checkout/issues/748, https://github.com/actions/checkout/issues/1379
+        if: startsWith(matrix.os, 'windows')
+        run: git config --global http.postBuffer 1048576000 && git config --global core.compression 0
+
+      - name: Clone Repository (Latest)
+        uses: actions/checkout@v6.0.2
+        if: github.event.inputs.git-ref == ''
+        with:
+          submodules: recursive
+        #   ssh-key: ${{ secrets.SSH_PRIVATE_KEY_ACT }} # This forces checkout to use SSH, not HTTPS
+        # As of 231227, checkout with ssh fails frequently on Windows runners.
+      - name: Clone Repository (Custom Ref)
+        uses: actions/checkout@v6.0.2
+        if: github.event.inputs.git-ref != ''
+        with:
+          ref: ${{ github.event.inputs.git-ref }}
+          submodules: recursive
+        #   ssh-key: ${{ secrets.SSH_PRIVATE_KEY_ACT }} # This forces checkout to use SSH, not HTTPS
+        # As of 231227, checkout with ssh fails frequently on Windows runners.
+
+
+      - name: Clone GitHub Actions Scripts
+        uses: actions/checkout@v6.0.2
+        with:
+          repository: equipez/github_actions_scripts
+          path: .github/scripts
+
+      - name: Miscellaneous setup
+        run: bash .github/scripts/misc_setup
+
+      - name: Revise fmxapi.F90
+        shell: bash
+        run: |
+          cd matlab/mex_gateways/
+          $SEDI "s|\(.*maybe due to overflow.*$\)|\1\nwrite(*,*) 'x = ', x; write(*,*) 'x_dp = ', x_dp|" fmxapi.F90
+          cat fmxapi.F90
+
+      - name: Revise postprima.m
+        shell: bash
+        run: |
+          cd matlab/interfaces/private/
+          $SEDI "s/max(\[0, chist\]) > 0)/max(\[0, chist\]) > 0)\nprobinfo.raw_data\noutput\nchist/" postprima.m
+          cat postprima.m
+
+      - name: Decide the version of oneAPI to use on macOS and Windows
+        shell: bash
+        if: ${{ startsWith(matrix.os, 'macos') || startsWith(matrix.os, 'windows') }}
+        run: |
+          # Initialize ONEAPI_VERSION to "latest", causing the installer script to install the latest oneAPI.
+          ONEAPI_VERSION="latest"
+          if [[ "${{ matrix.os }}" == windows* ]]; then
+              # Use the year before the MATLAB release year, with a minimum of 2023.
+              # For "latest", use the current year as the release year.
+              # As of 20261212, this works for MATLAB R2023a and above on Windows.
+              ONEAPI_VERSION=$(echo "${{ matrix.matlab }}" | sed -e 's/R\([0-9]*\)\([ab]\)/\1/')
+              if [[ "${ONEAPI_VERSION}" == "latest" ]]; then
+                  ONEAPI_VERSION=$(( $(date +%Y)-1 ))
+              else
+                  ONEAPI_VERSION=$(( ONEAPI_VERSION-1 ))
+              fi
+              ONEAPI_VERSION=$(( ONEAPI_VERSION > 2023 ? ONEAPI_VERSION : 2023 ))
+          fi
+          echo "ONEAPI_VERSION=$ONEAPI_VERSION" >> $GITHUB_ENV
+          echo "ONEAPI_VERSION:" $ONEAPI_VERSION
+
+      - name: Install Intel oneAPI on Windows
+        if: startsWith(matrix.os, 'windows') && matrix.compiler == 'intel'
+        run: cmd.exe "/K" '".github\scripts\install_oneapi_windows.bat %ONEAPI_VERSION%"'
+
+      - name: Install MinGW on Windows
+        shell: bash
+        if: startsWith(matrix.os, 'windows') && matrix.compiler == 'mingw'
+        run: |
+          if [[ "${{ matrix.mingw }}" == "latest" ]]; then
+              choco install mingw -y --no-progress && choco upgrade mingw -y --no-progress
+          else
+              choco install mingw --version=${{ matrix.mingw }} -y --no-progress
+          fi
+
+      - name: Set up MATLAB
+        uses: matlab-actions/setup-matlab@v3.0.1
+        with:
+          release: ${{ matrix.matlab }}
+          cache: true
+          products: Parallel_Computing_Toolbox
+
+      - name: Enable MATLAB crash dumps
+        shell: pwsh
+        run: |
+          $dumpFolder = "$env:RUNNER_TEMP\matlab-dumps"
+          New-Item -ItemType Directory -Path $dumpFolder -Force | Out-Null
+          $key = 'HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\MATLAB.exe'
+          New-Item -Path $key -Force | Out-Null
+          New-ItemProperty -Path $key -Name DumpFolder -Value $dumpFolder -PropertyType ExpandString -Force | Out-Null
+          New-ItemProperty -Path $key -Name DumpType -Value 1 -PropertyType DWord -Force | Out-Null
+
+      - name: Conduct the test
+        id: matlab_test
+        uses: equipez/run-matlab-command@v3
+        with:
+          timelimit: 330m
+          command: |
+            if strcmpi('${{ matrix.compiler }}', 'mingw')
+                if exist('C:\ProgramData\mingw64\mingw64', 'dir')
+                    setenv('MW_MINGW64_LOC', 'C:\ProgramData\mingw64\mingw64');
+                elseif exist('C:\ProgramData\chocolatey\lib\mingw\tools\install\mingw64', 'dir')
+                    setenv('MW_MINGW64_LOC', 'C:\ProgramData\chocolatey\lib\mingw\tools\install\mingw64')
+                else
+                    error('MinGW is not found. Please check the installation path of MinGW and set MW_MINGW64_LOC environment variable accordingly.');
+                end
+                mex('-setup', '-v', 'fortran');
+            end
+            root_dir = pwd();
+            cd(fullfile(root_dir, 'matlab/tests'));
+            test_classical = true;
+            verbose = true;
+            testprima_ex(test_classical, verbose);
+
+
+      - name: Display MATLAB crash diagnostics
+        if: ${{ failure() && steps.matlab_test.outcome == 'failure' }}
+        shell: pwsh
+        run: |
+          $dumps = Get-ChildItem -Path $env:TEMP, $env:USERPROFILE -Filter 'matlab_crash_dump*' -File -ErrorAction SilentlyContinue |
+              Where-Object { $_.Extension -ne '.dmp' }
+          if ($dumps) {
+              $dumps | ForEach-Object {
+                  Write-Host "MATLAB crash report: $($_.FullName)"
+                  Get-Content -LiteralPath $_.FullName
+              }
+          } else {
+              Write-Host 'No MATLAB crash report found.'
+          }
+          $cdb = "${env:ProgramFiles(x86)}\Windows Kits\10\Debuggers\x64\cdb.exe"
+          $minidumps = Get-ChildItem -Path "$env:RUNNER_TEMP\matlab-dumps" -Filter '*.dmp' -File -ErrorAction SilentlyContinue
+          if ((Test-Path $cdb) -and $minidumps) {
+              $minidumps | ForEach-Object { & $cdb -z $_.FullName -c '.ecxr; k; lm; q' }
+          } else {
+              Write-Host 'Windows crash dump or debugger not found.'
+          }
+          Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='Application Error'; StartTime=(Get-Date).AddHours(-1)} -ErrorAction SilentlyContinue |
+              Where-Object { $_.Message -match 'MATLAB' } |
+              Select-Object -First 5 | Format-List TimeCreated, Message
+
+      - name: Upload MATLAB crash dumps
+        if: ${{ always() && steps.matlab_test.outcome == 'failure' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: matlab-crash-dump-${{ matrix.os }}-${{ matrix.matlab }}-${{ matrix.compiler }}-${{ matrix.mingw }}
+          path: ${{ runner.temp }}/matlab-dumps/*.dmp
+          if-no-files-found: warn
