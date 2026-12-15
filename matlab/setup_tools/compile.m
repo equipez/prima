@@ -126,9 +126,9 @@ if contains(compiler_manufacturer, 'gnu')  % gfortran
     end
 elseif contains(compiler_manufacturer, 'intel')  % Intel compiler
     if ispc
-        extra_compiler_options = [extra_compiler_options, ' /Z7 /heap-arrays /assume:recursion'];
+        extra_compiler_options = [extra_compiler_options, ' /Z7 /heap-arrays /assume:recursion /traceback'];
     else
-        extra_compiler_options = [extra_compiler_options, ' -g -heap-arrays -assume recursion'];
+        extra_compiler_options = [extra_compiler_options, ' -g -heap-arrays -assume recursion -traceback'];
     end
 elseif contains(compiler_manufacturer, 'nag')  % NAG compiler
     extra_compiler_options = [extra_compiler_options, ' -g -recursive -thread_safe'];
