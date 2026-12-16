@@ -213,9 +213,8 @@ common_mex_options = {verbose_option, compiler_options, linker_options};
 % MinGW on Window also has the problem of executable stacks when handling internal procedures, yet
 % MATLAB R2025a+ does not segfault on Windows as of 20261215. The above mentioned MathWorks answer
 % 2179869 explicitly says that the problem is on Linux only. So we do not need to worry about
-% Windows. On macOS, the problem does not exist either as of 20261215, because the Fortran
-% compilers supported on macOS (nagfor 7.2+ and ifx 2025.2+) do not have the problem of executable
-% stacks when handling internal procedures.
+% Windows. The other two compilers (nagfor 7.2+ and ifx 2025.2+) supported by MATLAB do not have
+% this problem as of 20261215, because do not use executable stacks when handling internal procedures.
 matlab_supports_ip = isMATLABReleaseOlderThan('R2025a') || ispc || ismac;
 compiler_supports_ip = (~contains(compiler_manufacturer, 'gnu') || contains(compiler_options, '-ftrampoline-impl=heap'));
 support_internal_procedures = (matlab_supports_ip || compiler_supports_ip);

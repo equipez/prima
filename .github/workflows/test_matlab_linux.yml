@@ -108,7 +108,7 @@ jobs:
         if: startsWith(matrix.os, 'ubuntu')
         run: which gcc && gcc --version && which gfortran && gfortran --version
 
-      - name: Decide the version of oneAPI to use on macOS and Windows
+      - name: Decide the version of one API to use Windows
         shell: bash
         if: ${{ startsWith(matrix.os, 'macos') || startsWith(matrix.os, 'windows') }}
         run: |
@@ -128,10 +128,6 @@ jobs:
           fi
           echo "ONEAPI_VERSION=$ONEAPI_VERSION" >> $GITHUB_ENV
           echo "ONEAPI_VERSION:" $ONEAPI_VERSION
-
-      - name: Install Intel oneAPI on macOS
-        if: startsWith(matrix.os, 'macos')
-        run: bash .github/scripts/install_oneapi_macos.sh $ONEAPI_VERSION
 
       - name: Install Intel oneAPI on Windows
         if: startsWith(matrix.os, 'windows')

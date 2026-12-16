@@ -132,10 +132,6 @@ jobs:
         if: ${{ startsWith(matrix.os, 'ubuntu') && (matrix.compiler == 'i' || matrix.compiler == 'x') }}
         run: bash .github/scripts/install_oneapi_linux.sh
 
-      - name: Install Intel oneAPI on macOS
-        if: ${{ startsWith(matrix.os, 'macos') && (matrix.compiler == 'i' || matrix.compiler == 'x') }}
-        run: bash .github/scripts/install_oneapi_macos.sh
-
       - name: Install nvfortran
         if: ${{ matrix.compiler == 'v' }}
         run: bash .github/scripts/install_nvfortran

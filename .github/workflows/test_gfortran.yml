@@ -27,7 +27,7 @@ jobs:
       fail-fast: false
       matrix:
         # As of 20261212, setup-fortran does not support Arm Linux or Windows.
-        os: [ubuntu-latest, windows-latest, macos-26-intel, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
         compiler: [gcc]
         version: [13, latest]  # Too expensive to test all versions
         solver: [newuoa, cobyla, lincoa, bobyqa, uobyqa]
