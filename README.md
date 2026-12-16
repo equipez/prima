@@ -24,6 +24,7 @@
     - [GitHub](https://github.com/libprima/prima)
 - [Star history](#star-history)
 - [Users](#users)
+- [Ports and interfaces by others](#ports-and-interfaces-of-prima-developed-by-others)
 
 
 ### What
@@ -463,9 +464,28 @@ Zaikun Zhang](https://www.zhangzk.net).
 Some users of PRIMA are as follows. If you want your project to be listed
 here, please [open a GitHub issue](https://github.com/libprima/prima/issues).
 
-- [SciPy](https://docs.scipy.org/doc/scipy/release/1.16.0-notes.html#highlights-of-this-release)
-- [NVIDIA CUDA-QX](https://nvidia.github.io/cudaqx/api/solvers/cpp_api.html#_CPPv4N5cudaq5optim6cobylaE)
-- [AWS Center for Quantum Computing](https://github.com/aws-cqc/DeviceLayout.jl/blob/main/docs/src/examples/singletransmon.md)
-- [The Optimization Firm](https://minlp.com)
+- The following users include PRIMA (partially or fully) in their software packages
+    - [SciPy](https://docs.scipy.org/doc/scipy/release/1.16.0-notes.html#highlights-of-this-release), Python's foundational scientific computing library
+    - [CUDA-QX](https://nvidia.github.io/cudaqx/api/solvers/cpp_api.html#_CPPv4N5cudaq5optim6cobylaE), NVIDIA's quantum optimization library
+    - [The Optimization Firm](https://minlp.com), a major optimization solver company, led by Professor [Nikolaos V. Sahinidis](https://www.nae.edu/270376/Professor-Nikolaos-V-Sahinidis)
+
+- The following user uses PRIMA as a major dataset/codebase for testing
+    - [LFortran](https://lfortran.org), a modern interactive LLVM-based Fortran compiler
+
+- The following user uses PRIMA in its demonstration
+    - [AWS Center for Quantum Computing](https://aws.amazon.com/blogs/quantum-computing/design-quantum-integrated-circuits-with-open-source-software-devicelayout-jl-from-aws/)
+
 <!-- - [Qoro Quantum](https://github.com/QoroQuantum/divi/blob/main/divi/extern/scipy/pyprima/LICENCE.txt) -->
 <!-- - [Human Neocortical Neurosolver](https://github.com/jonescompneurolab/hnn-core/issues/1080) (HNN) by Brown University -->
+
+### Ports and interfaces of PRIMA developed by others
+
+Here are some ports and interfaces of PRIMA developed by **others**. I do not take credit or
+responsibility. If you want your project to be listed here, please
+[open a GitHub issue](https://github.com/libprima/prima/issues).
+
+- [Basin](https://github.com/jolars/basin#acknowledgements), a unified interface to numerical optimization in Rust, by [Johan Larsson](https://jolars.co/)
+- [Rust BOBYQA](https://crates.io/crates/bobyqa), a Rust implementation of BOBYQA, by [Paweł Lenartowicz](https://pawlenartowicz.pl/)
+- [FrankenSciPy](https://github.com/Dicklesworthstone/frankenscipy/blob/main/crates/fsci-opt/src/cobyla.rs), a Rust reimplementation of SciPy's core numerical routines, by [Jeffrey Emanuel](https://jeffreyemanuel.com/)
+- [modelcompR](https://adamrsophie.r-universe.dev/articles/modelcompR/optimization.html), symbolic numeric modeling in R, by [Adam R. Sophie](https://adamrsophie.r-universe.dev/)
+- [zuprima](https://pedrobtz.github.io/zuprima/), an R package for derivative-free optimization based on PRIMA, by [Pedro Baltazar](https://web.ist.utl.pt/pedro.baltazar/)
