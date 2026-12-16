@@ -103,16 +103,6 @@ jobs:
         if: startsWith(matrix.os, 'windows') && matrix.compiler == 'intel'
         run: cmd.exe "/K" '".github\scripts\install_oneapi_windows.bat %ONEAPI_VERSION%"'
 
-      - name: Install MinGW on Windows
-        shell: bash
-        if: startsWith(matrix.os, 'windows') && matrix.compiler == 'mingw'
-        run: |
-          if [[ "${{ matrix.mingw }}" == "latest" ]]; then
-              choco install mingw -y --no-progress && choco upgrade mingw -y --no-progress
-          else
-              choco install mingw --version=${{ matrix.mingw }} -y --no-progress
-          fi
-
       - name: Set up MATLAB
         uses: matlab-actions/setup-matlab@v3.0.1
         with:
@@ -182,6 +172,6 @@ jobs:
         if: ${{ always() && steps.matlab_test.outcome == 'failure' }}
         uses: actions/upload-artifact@v7
         with:
-          name: matlab-crash-dump-${{ matrix.os }}-${{ matrix.matlab }}-${{ matrix.compiler }}-${{ matrix.mingw }}
+          name: matlab-crash-dump-${{ matrix.os }}-${{ matrix.matlab }}-${{ matrix.compiler }}
           path: ${{ runner.temp }}/matlab-dumps/*.dmp
           if-no-files-found: warn
