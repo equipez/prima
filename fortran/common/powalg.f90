@@ -21,7 +21,7 @@ module powalg_mod
 !
 ! Started: July 2020
 !
-! Last Modified: Wed 16 Dec 2026 10:27:21 AM CST
+! Last Modified: Wed 16 Dec 2026 11:16:23 AM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -80,7 +80,7 @@ subroutine qradd_Rdiag(c, Q, Rdiag, n)  ! Used in COBYLA
 ! IF (ICON .LT. NACT) THEN ... END IF
 !
 ! The snippet is never reached because when ICON <= NACT, the code has been branched to line number
-! 260 before reaching the snippet (see the GOTO 260 statement at line 100 of the same file). See
+! 260 before reaching the snippet. See the GOTO 260 statement at line 100 of the same file. See
 ! also lines 331--343 of .development/archiva/220227/OPDFO/fsrc/cobyla/trustregion.f90.
 !
 ! N.B.:
