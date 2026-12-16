@@ -8,7 +8,7 @@ module trustregion_cobyla_mod
 !
 ! Started: June 2021
 !
-! Last Modified: Saturday, March 16, 2024 AM03:37:33
+! Last Modified: Wed 16 Dec 2026 09:09:56 AM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -380,9 +380,9 @@ do iter = 1, maxiter
         end if
 
         ! In stage 2, ensure that the objective continues to be treated as the last active constraint.
-        ! Zaikun 20211011, 20211111: Is it guaranteed for stage 2 that IACT(NACT-1) = MCON when
-        ! IACT(NACT) /= MCON??? If not, then how does the following procedure ensure that MCON is
-        ! the last of IACT(1:NACT)?
+        ! Zaikun 20211011, 20211111: Is it guaranteed at the beginning of stage 2 that IACT(NACT-1)
+        ! = MCON when IACT(NACT) /= MCON??? If not, then how does the following procedure ensure that
+        ! MCON is the last of IACT(1:NACT)?
         if (stage == 2 .and. iact(nact) /= mcon) then
             if (nact <= 1) then
                 ! We must exit, as NACT-1 is used as an index below. Powell's code does not have this.
@@ -394,8 +394,8 @@ do iter = 1, maxiter
             iact([nact - 1_IK, nact]) = iact([nact, nact - 1_IK])
             vmultc([nact - 1_IK, nact]) = vmultc([nact, nact - 1_IK])
         end if
-        ! Zaikun 20211117: It turns out that the last few lines do not guarantee IACT(NACT) == N in
-        ! stage 2; the following test cannot be passed. IS THIS A BUG?!
+        ! Zaikun 20211117: It turns out that the last few lines do not guarantee IACT(NACT) == MCON
+        ! in stage 2; the following test cannot be passed. IS THIS A BUG?!
         ! !call assert(iact(nact) == mcon .or. stage == 1, 'IACT(NACT) == MCON in stage 2', srname)
 
         ! Powell's code does not have the following. It avoids subsequent floating point exceptions.
@@ -461,7 +461,7 @@ do iter = 1, maxiter
     ! Calculate the step to the trust region boundary or take the step that reduces CVIOL to 0.
     !----------------------------------------------------------------------------------------------!
     ! The following calculation of STEP is adopted from NEWUOA/BOBYQA/LINCOA. It seems to improve
-    ! the performance of COBYLA. We also found that removing the precaution about underflows is
+    ! the performance of COBYLA. We also find that removing the precaution about underflows is
     ! beneficial to the overall performance of COBYLA --- the underflows are harmless anyway.
     dd = delta**2 - inprod(d, d)
     ss = inprod(sdirn, sdirn)

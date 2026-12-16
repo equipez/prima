@@ -214,7 +214,7 @@ jobs:
             end
             options
 
-            % Conduct the test multiple times, in case some errors occur not during the first time but later.
+            % Conduct the test multiple times. Some errors may not occur during the first test but later.
             try
                 recursive('${{ matrix.solver }}', options);
                 options.compile = false;

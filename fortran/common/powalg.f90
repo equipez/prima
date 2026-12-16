@@ -21,7 +21,7 @@ module powalg_mod
 !
 ! Started: July 2020
 !
-! Last Modified: Thu 14 Aug 2025 07:36:04 AM CST
+! Last Modified: Wed 16 Dec 2026 10:27:21 AM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -75,6 +75,14 @@ subroutine qradd_Rdiag(c, Q, Rdiag, n)  ! Used in COBYLA
 ! still has full rank (such a column must exist unless C = 0). But his code sets IOUT = N always.
 ! Maybe he found this worked well enough in practice. Meanwhile, Powell's code includes a snippet
 ! that can never be reached, which was probably intended to deal with the case with IOUT =/= N.
+! The snippet is lines 190--212 of fortran/original/cobyla/trstlp.f, the code block being
+!
+! IF (ICON .LT. NACT) THEN ... END IF
+!
+! The snippet is never reached because when ICON <= NACT, the code has been branched to line number
+! 260 before reaching the snippet (see the GOTO 260 statement at line 100 of the same file). See
+! also lines 331--343 of .development/archiva/220227/OPDFO/fsrc/cobyla/trustregion.f90.
+!
 ! N.B.:
 ! 0. Instead of R, this subroutine updates RDIAG, which is diag(R), with a size at most M and at
 ! least MIN(M, N+1). The number is MIN(M, N+1) rather than MIN(M, N) as N may be augmented by 1 in
