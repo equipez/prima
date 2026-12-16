@@ -470,7 +470,7 @@ here, please [open a GitHub issue](https://github.com/libprima/prima/issues).
     - [The Optimization Firm](https://minlp.com), a major optimization solver company, led by Professor [Nikolaos V. Sahinidis](https://www.nae.edu/270376/Professor-Nikolaos-V-Sahinidis)
 
 - The following user uses PRIMA as a major dataset/codebase for testing
-    - [LFortran](https://lfortran.org), a modern interactive LLVM-based Fortran compiler
+    - [LFortran](https://lfortran.org), a next-generation interactive Fortran compiler, developed by a team led by Dr. [Ondřej Čertík](https://ondrejcertik.com/)
 
 - The following user uses PRIMA in its demonstration
     - [AWS Center for Quantum Computing](https://aws.amazon.com/blogs/quantum-computing/design-quantum-integrated-circuits-with-open-source-software-devicelayout-jl-from-aws/)
