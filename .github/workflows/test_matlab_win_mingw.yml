@@ -75,7 +75,7 @@ jobs:
           $SEDI "s/max(\[0, chist\]) > 0)/max(\[0, chist\]) > 0)\nprobinfo.raw_data\noutput\nchist/" postprima.m
           cat postprima.m
 
-      - name: Decide the version of one API to use Windows
+      - name: Decide the version of oneAPI to use on Windows
         shell: bash
         if: ${{ startsWith(matrix.os, 'macos') || startsWith(matrix.os, 'windows') }}
         run: |

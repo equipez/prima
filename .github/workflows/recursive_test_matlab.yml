@@ -106,7 +106,7 @@ jobs:
         if: startsWith(matrix.os, 'ubuntu')
         run: which gcc && gcc --version && which gfortran && gfortran --version
 
-      - name: Decide the version of one API to use Windows
+      - name: Decide the version of oneAPI to use on Windows
         shell: bash
         if: ${{ startsWith(matrix.os, 'macos') || startsWith(matrix.os, 'windows') }}
         run: |

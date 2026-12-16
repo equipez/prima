@@ -77,7 +77,7 @@ jobs:
         run: bash .github/scripts/misc_setup
 
 
-      - name: Decide the version of one API to use Windows
+      - name: Decide the version of oneAPI to use on Windows
         shell: bash
         if: ${{ startsWith(matrix.os, 'macos') || startsWith(matrix.os, 'windows') }}
         run: |
