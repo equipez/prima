@@ -27,8 +27,6 @@
 	merge = refs/heads/main
 [submodule ".development"]
 	url = git@github.com:libprima/prima_development.git
-[submodule ".github/scripts"]
-	url = git@github.com:equipez/github_actions_scripts.git
 [submodule "python/pybind11"]
 	url = https://github.com/pybind/pybind11
 [pull]
