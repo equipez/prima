@@ -185,9 +185,6 @@ if use_setlocale_wrapper
     end
 end
 
-% MEX options shared by all compiling processes below.
-common_mex_options = {verbose_option, compiler_options, linker_options};
-
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -235,8 +232,17 @@ if ~support_internal_procedures
         end
     end
 end
+% If the compiler is gfortran and internal procedures are supported, we add the linker option
+% `-Wl,--no-warn-execstac` to suppress the warning about executable stacks.
+if contains(compiler_manufacturer, 'gnu') && support_internal_procedures
+    linker_options = append_flags('FFLAGS', ['-Wl,--no-warn-execstack']);
+end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+
+
+% MEX options shared by all compiling processes below.
+common_mex_options = {verbose_option, compiler_options, linker_options};
 
 
 % Name of the file that contains the list of Fortran files. There should be such a file in each
