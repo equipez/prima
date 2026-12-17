@@ -61,8 +61,8 @@ else
 end
 
 
-% Modify the compiler options by revising FFLAGS or COMPFLAGS.
-% See https://www.mathworks.com/help/matlab/ref/mex.html
+% Modify the options for the compiler and the linker.
+% See Append Compiler Options and Link Command Options in https://www.mathworks.com/help/matlab/ref/mex.html.
 % 1. We force the Fortran compiler to allocate arrays on the heap instead of the stack. Otherwise,
 % the solvers will encounter stack overflow when the problem size is large. As of gfortran 12.0,
 % `-fno-stack-arrays` is indeed the default, and we specify it for safety; as of Intel oneAPI
@@ -82,7 +82,32 @@ if isempty(compiler_major_version)
     compiler_major_version = NaN;  % Failed to get the version number
 end
 
-% First, set `extra_compiler_options` to the extra compiler options needed by the Fortran compiler.
+% Before starting, define the names of the compiler and linker flags to modify according to the
+% platform and compiler.
+% N.B.:
+% 1. On Windows with MinGW,  the compiler options should be passed via FCFLAGS rather than COMPFLAGS.
+% This seems to be undocumented.
+% 2. On macOS with Intel compiler, the linker options should be passed via `LDFLAGSVER`; on Windows
+% with MinGW, it is `FFLAGS`. Setting `LDFLAGS` or `LINKFLAGS` does not work, although the latter is
+% suggested at https://www.mathworks.com/help/matlab/ref/mex.html.
+if ispc && contains(compiler_manufacturer, 'intel')  % Windows with Microsoft Visual Studio compilers
+    compiler_flags_name = 'COMPFLAGS';
+    linker_flags_name = 'LINKFLAGS';
+elseif ispc && contains(compiler_manufacturer, 'gnu')  % Windows with MinGW
+    compiler_flags_name = 'FCFLAGS';
+    linker_flags_name = 'FFLAGS';
+elseif ismac && contains(compiler_manufacturer, 'intel')  % macOS with Intel compiler
+    compiler_flags_name = 'FFLAGS';
+    linker_flags_name = 'LDFLAGSVER';
+elseif ismac && contains(compiler_manufacturer, 'nag')  % macOS with nagfor
+    compiler_flags_name = 'FFLAGS';
+    linker_flags_name = 'LDFLAGS';
+else  % on Linux
+    compiler_flags_name = 'FFLAGS';
+    linker_flags_name = 'LDFLAGS';
+end
+
+% Set `extra_compiler_options` to the extra compiler options needed by the Fortran compiler.
 extra_compiler_options = '';
 if contains(compiler_manufacturer, 'gnu')  % gfortran
     % 1. -Wno-missing-include-dirs is needed to suppress the warning about missing include directories
@@ -92,7 +117,6 @@ if contains(compiler_manufacturer, 'gnu')  % gfortran
         extra_compiler_options = [extra_compiler_options, ' -g'];
     end
     %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-    %extra_compiler_options = [extra_compiler_options, ' -Wno-missing-include-dirs -fno-stack-arrays -frecursive'];
     extra_compiler_options = [extra_compiler_options, ' -Wno-missing-include-dirs -fno-stack-arrays -frecursive -fbacktrace'];
     extra_compiler_options = [extra_compiler_options, ' -fno-stack-protector'];
     %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -137,30 +161,20 @@ else
         compiler_configurations.Name);
 end
 
-% Finally, set `compiler_options` so that `extra_compiler_options` is appended to the compiler flags
-% when MEX is called  with `compiler_options`. See Append Compiler Options in
-% https://www.mathworks.com/help/matlab/ref/mex.html , particularly for what `flags_name` should be.
-% N.B.: on Windows with MinGW, the compiler is gfortran, and the option should be passed via
-% FCFLAGS rather than COMPFLAGS. This seems to be undocumented.
-if ispc && contains(compiler_manufacturer, 'intel')  % on Windows with Microsoft Visual Studio compilers
-    flags_name = 'COMPFLAGS';
-elseif ispc && contains(compiler_manufacturer, 'gnu')  % on Windows with MinGW
-    flags_name = 'FCFLAGS';
-else  % with macOS, and Linux compilers
-    flags_name = 'FFLAGS';
-end
-compiler_options = append_flags(flags_name, extra_compiler_options);
+% Set `compiler_options` so that `extra_compiler_options` is appended to the compiler flags when
+% MEX is called  with `compiler_options`.
+compiler_options = append_flags(compiler_flags_name, extra_compiler_options);
+
+
+% Set `extra_linker_options` to the extra linker options needed by the Fortran compiler.
+extra_linker_options = '';
 
 % Zaikun 20240216: The following is a workaround for https://github.com/libprima/prima/issues/161,
 % where MEX fails due to incompatibility between the new linker of Xcode 15 on macOS and Intel oneAPI 2023.
 % The fix is to replace the linker option "-undefined error" with "-undefined dynamic_lookup".
 % See also https://github.com/libprima/prima/issues/158.
-% Note that the name of the flag to modify depends on the platform. On macOS with Intel compiler, we
-% have to modify `LDFLAGSVER`; on Windows with MinGW, it is `FFLAGS`. Setting `LDFLAGS` or `LINKFLAGS`
-% does not work, although the latter is suggested at https://www.mathworks.com/help/matlab/ref/mex.html.
-linker_options = '';
 if ismac && contains(compiler_manufacturer, 'intel')  % macOS with Intel compiler
-    linker_options = append_flags('LDFLAGSVER', '-undefined dynamic_lookup');
+    extra_linker_options = '-undefined dynamic_lookup';
 end
 
 % Zaikun 20261213: The following circumvents a bug of MinGW 12--16 that causes MATLAB to crash on
@@ -176,16 +190,14 @@ use_setlocale_wrapper = ispc && contains(compiler_manufacturer, 'gnu') && ...
     compiler_major_version >= 12 && compiler_major_version <= 16;
 if use_setlocale_wrapper
     % Intercept both direct calls and calls via the MinGW DLL import pointer.
-    linker_options = append_flags('FFLAGS', ['-Wl,--wrap=setlocale,--wrap=__imp_setlocale,', ...
-        '--defsym,__wrap___imp_setlocale=prima_setlocale_import']);
+    extra_linker_options = ['-Wl,--wrap=setlocale,--wrap=__imp_setlocale,', ...
+        '--defsym,__wrap___imp_setlocale=prima_setlocale_import'];
     if verbose
         warning('prima:ThreadRecursionUnsafe', ...
             ['MinGW 12--16 has a bug that causes MATLAB to crash on Windows during formatted I/O of MEX functions.\n', ...
             '         PRIMA is adapted to circumvent this but it becomes thread-unsafe and recursion-unsafe.']);
     end
 end
-
-
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Zaikun 20250720:
@@ -204,14 +216,14 @@ end
 % https://fortran-lang.discourse.group/t/implementation-of-a-parametrized-objective-function-without-using-module-variables-or-internal-subroutines
 % https://stackoverflow.com/questions/79705107/fortran-implementating-a-parametrized-objective-function-without-using-module-v
 % When both gfortran and libgcc being used are of version 14+ (the latter depends on MATLAB),
-% -ftrampoline-impl=heap will be included in extra_compiler_options, and the problem will disappear.
+% -ftrampoline-impl=heap is included in extra_compiler_options, and the problem should disappear.
 %
 % Zaikun 20261215:
-% MinGW on Window also has the problem of executable stacks when handling internal procedures, yet
+% MinGW on Windows also has the problem of executable stacks when handling internal procedures, yet
 % MATLAB R2025a+ does not segfault on Windows as of 20261215. The above mentioned MathWorks answer
 % 2179869 explicitly says that the problem is on Linux only. So we do not need to worry about
 % Windows. The other two compilers (nagfor 7.2+ and ifx 2025.2+) supported by MATLAB do not have
-% this problem as of 20261215, because do not use executable stacks when handling internal procedures.
+% this problem as of 20261215, because they do not use executable stacks when handling internal procedures.
 matlab_supports_ip = isMATLABReleaseOlderThan('R2025a') || ispc || ismac;
 compiler_supports_ip = (~contains(compiler_manufacturer, 'gnu') || contains(compiler_options, '-ftrampoline-impl=heap'));
 support_internal_procedures = (matlab_supports_ip || compiler_supports_ip);
@@ -232,16 +244,24 @@ if ~support_internal_procedures
         end
     end
 end
-% If the compiler is gfortran and internal procedures are supported, we add the linker option
-% `-Wl,--no-warn-execstac` to suppress the warning about executable stacks.
-if contains(compiler_manufacturer, 'gnu') && support_internal_procedures
-    linker_options = append_flags('FFLAGS', ['-Wl,--no-warn-execstack']);
+
+% On Linux with gfortran, if internal procedures are supported, suppress the warning about executable
+% stacks if the linker selected by gfortran supports `--no-warn-execstack`.
+if isunix && ~ismac && contains(compiler_manufacturer, 'gnu') && support_internal_procedures
+    compiler = compiler_configurations.Details.CompilerExecutable;
+    [status, linker_help] = system(sprintf('"%s" -Wl,--help', compiler));
+    if status == 0 && contains(linker_help, '--no-warn-execstack')
+        extra_linker_options = '-Wl,--no-warn-execstack';
+    end
 end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+% Set `linker_options` so that `extra_linker_options` is appended to the linker flags when
+% MEX is called  with `linker_options`.
+linker_options = append_flags(linker_flags_name, extra_linker_options);
 
 
-% MEX options shared by all compiling processes below.
+% Build the MEX options shared by all compiling processes below.
 common_mex_options = {verbose_option, compiler_options, linker_options};
 
 
