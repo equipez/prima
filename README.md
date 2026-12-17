@@ -461,7 +461,7 @@ Zaikun Zhang](https://www.zhangzk.net).
 
 ### Users
 
-Some users of PRIMA are as follows. If you want your project to be listed
+Some users of PRIMA are as follows. If you would like your project to be listed
 here, please [open a GitHub issue](https://github.com/libprima/prima/issues).
 
 - The following users include PRIMA (partially or fully) in their software packages
@@ -480,9 +480,9 @@ here, please [open a GitHub issue](https://github.com/libprima/prima/issues).
 
 ### Ports and interfaces of PRIMA developed by others
 
-Here are some ports and interfaces of PRIMA developed by **others**. I do not take credit or
-responsibility. If you want your project to be listed here, please
-[open a GitHub issue](https://github.com/libprima/prima/issues).
+Here are some projects that provide ports or interfaces of PRIMA (rather than the original Fortran
+77 implementation of the solvers). They are developed by **others**. I do not take credit or responsibility.
+If you would like your project to be listed here, please [open a GitHub issue](https://github.com/libprima/prima/issues).
 
 - [Basin](https://github.com/jolars/basin#acknowledgements), a unified interface to numerical optimization in Rust, by [Johan Larsson](https://jolars.co/)
 - [Rust BOBYQA](https://crates.io/crates/bobyqa), a Rust implementation of BOBYQA, by [Paweł Lenartowicz](https://pawlenartowicz.pl/)
