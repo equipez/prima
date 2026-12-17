@@ -18,6 +18,6 @@ fi
 
 # See https://fortran-lang.discourse.group/t/is-this-expected/6486
 if [[ -f "$STRING" ]] ; then
-    $SEDI '/call assert(x >= REALMAX/,+1d' "$STRING"
-    $SEDI '/call assert(x <= -REALMAX/,+1d' "$STRING"
+    $SEDI '/call assert(x >= REALMAX/,/srname)[[:space:]]*$/d' "$STRING"
+    $SEDI '/call assert(x <= -REALMAX/,/srname)[[:space:]]*$/d' "$STRING"
 fi
