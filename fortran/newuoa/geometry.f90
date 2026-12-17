@@ -114,7 +114,7 @@ end if
 
 weight = max(ONE, distsq / max(TENTH * delta, rho)**2)**3  ! Powell's code.
 ! Other possible definitions of WEIGHT.
-! !weight = max(ONE, distsq / max(TENTH * delta, rho)**2)**3.5  ! This sometimes works better
+! !weight = max(ONE, distsq / max(TENTH * delta, rho)**2)**3.5_RP  ! This sometimes works better
 ! !weight = max(ONE, distsq / rho**2)**3  ! This works almost the same as Powell's code
 ! !weight = max(ONE, distsq / delta**2)**3  ! BOBYQA code. It does not work as well as the above.
 ! !weight = max(ONE, distsq / max(TENTH * delta, rho)**2)**4  ! It does not work as well as the above.

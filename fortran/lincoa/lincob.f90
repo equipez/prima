@@ -15,7 +15,7 @@ module lincob_mod
 !
 ! Started: February 2022
 !
-! Last Modified: Wed 08 Apr 2026 06:38:26 PM CST
+! Last Modified: Fri 18 Dec 2026 12:38:06 AM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -405,7 +405,9 @@ do tr = 1, maxtr
     ! considered nearly active if the point under consideration is within 0.2*DELTA to the boundary
     ! of the constraint. See the subroutine GETACT and Section 3 of Powell (2015) for more details.
     ! `<=` works better than `<` in case of underflow.
-    shortd = ((dnorm <= HALF * delta .and. ngetact < 2) .or. dnorm <= 0.1999_RP * delta)
+    ! Zaikun 20261218: We write 0.1999D0 instead of 0.1999_RP, or this value is indistinguishable
+    ! from 0.2_RP if RP is half precision.
+    shortd = ((dnorm <= HALF * delta .and. ngetact < 2) .or. dnorm <= 0.1999D0 * delta)
     !------------------------------------------------------------------------------------------!
     ! The SHORTD defined above needs NGETACT, which relies on Powell's trust region subproblem
     ! solver. If a different subproblem solver is used, we can take the following SHORTD adopted
@@ -429,7 +431,7 @@ do tr = 1, maxtr
     ! Set QRED to the reduction of the quadratic model when the move D is made from XOPT. QRED
     ! should be positive. If it is nonpositive due to rounding errors, we will not take this step.
     qred = -quadinc(d, xpt, gopt, pq, hq)  ! QRED = Q(XOPT) - Q(XOPT + D)
-    trfail = (.not. qred > 1.0E-6 * rho**2)  ! QRED is tiny/negative or NaN.
+    trfail = (.not. qred > 1.0E-6_RP * rho**2)  ! QRED is tiny/negative or NaN.
 
     if (shortd .or. trfail) then
         ! In this case, do nothing but reducing DELTA. Afterward, DELTA < DNORM may occur.
@@ -534,7 +536,7 @@ do tr = 1, maxtr
     ! verify a curvature condition that really indicates that recent models are sufficiently
     ! accurate. Here, however, we are not really sure whether they are accurate or not. Therefore,
     ! ACCURATE_MOD is not the best name, but we keep it to align with the other solvers.
-    accurate_mod = all(dnorm_rec <= rho) .or. all(dnorm_rec(2:size(dnorm_rec)) <= 0.2 * rho)
+    accurate_mod = all(dnorm_rec <= rho) .or. all(dnorm_rec(2:size(dnorm_rec)) <= 0.2_RP * rho)
     ! Powell's version (note that size(dnorm_rec) = 5 in his implementation):
     !accurate_mod = all(dnorm_rec <= HALF * rho) .or. all(dnorm_rec(3:size(dnorm_rec)) <= TENTH * rho)
     ! CLOSE_ITPSET: Are the interpolation points close to XOPT?

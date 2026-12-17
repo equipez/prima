@@ -8,7 +8,7 @@ module geometry_uobyqa_mod
 !
 ! Started: February 2022
 !
-! Last Modified: Tue 10 Feb 2026 02:43:25 PM CET
+! Last Modified: Fri 18 Dec 2026 12:35:03 AM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -318,7 +318,9 @@ v = v / norm(v)
 vv = sum(v**2)
 d = matprod(h, v)
 vhv = inprod(v, d)
-if (vhv * vhv <= 0.9999_RP * sum(d**2) * vv) then
+! Zaikun 20261218: In the next line, we write 0.9999D0 instead of 0.9999_RP, as the latter will be
+! rounded to 1.0 if RP is half precision.
+if (vhv * vhv <= 0.9999D0 * sum(d**2) * vv) then
     d = d - (vhv / vv) * v
     dd = sum(d**2)
     scaling = sqrt(dd / vv)

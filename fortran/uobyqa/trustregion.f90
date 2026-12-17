@@ -146,7 +146,7 @@ phil = ZERO
 ! changed. Note that CRVMIN must be scaled back if it is nonzero, but the step is scale invariant.
 ! N.B.: It is faster and safer to scale by multiplying a reciprocal than by division. See
 ! https://fortran-lang.discourse.group/t/ifort-ifort-2021-8-0-1-0e-37-1-0e-38-0/
-if (maxval(abs(g)) > 1.0E8) then  ! The threshold is empirical.
+if (maxval(abs(g)) > 1.0D8) then  ! The threshold is empirical.
     modscal = max(TWO * REALMIN, ONE / maxval(abs(g)))  ! MAX: precaution against underflow.
     gg = g * modscal
     hh = h * modscal

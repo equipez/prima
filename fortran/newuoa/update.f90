@@ -286,7 +286,7 @@ galt = matprod(bmat(:, 1:npt), fval) + hess_mul(xopt, xpt, pqalt)
 ! Test whether to replace the new quadratic model by the least Frobenius norm interpolant, making
 ! the replacement if the test is satisfied. In the sequel, TEN seems to work a bit better than 100.
 ! In addition, Powell checked the magnitude of ABS(RATIO) instead of RATIO.
-! !if (abs(ratio) > 0.01 .or. inprod(gopt, gopt) < 1.0E2_RP * inprod(galt, galt)) then ! Powell's code
+! !if (abs(ratio) > 0.01_RP .or. inprod(gopt, gopt) < 1.0E2_RP * inprod(galt, galt)) then ! Powell's code
 if (ratio > TENTH .or. inprod(gopt, gopt) < TEN * inprod(galt, galt)) then
     itest = 0
 else

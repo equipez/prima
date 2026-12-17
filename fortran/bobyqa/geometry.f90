@@ -113,21 +113,21 @@ end if
 
 weight = max(ONE, distsq / rho**2)**4
 ! Other possible definitions of WEIGHT.
-! !weight = max(ONE, distsq / rho**2)**3.5  ! Quite similar to power 4
+! !weight = max(ONE, distsq / rho**2)**3.5_RP  ! Quite similar to power 4
 ! !weight = max(ONE, distsq / rho**2)**3  ! Not bad
 ! !weight = max(ONE, distsq / delta**2)**2  ! Powell's code. Does not works as well as the above.
 ! !weight = max(ONE, distsq / rho**2)**2  ! Similar to Powell's code, not better.
 ! !weight = max(ONE, distsq / delta**2)  ! Defined in (6.1) of the BOBYQA paper. It works poorly!
-! !weight = max(ONE, distsq / max(TENTH * delta, rho)**2)**3.5  ! The same as DISTSQ/RHO**2.
+! !weight = max(ONE, distsq / max(TENTH * delta, rho)**2)**3.5_RP  ! The same as DISTSQ/RHO**2.
 ! The following WEIGHT all perform a bit worse than the above one.
-! !weight = max(ONE, distsq / delta**2)**3.5
-! !weight = max(ONE, distsq / delta**2)**2.5
+! !weight = max(ONE, distsq / delta**2)**3.5_RP
+! !weight = max(ONE, distsq / delta**2)**2.5_RP
 ! !weight = max(ONE, distsq / delta**2)**3
 ! !weight = max(ONE, distsq / delta**2)**4
-! !weight = max(ONE, distsq / delta**2)**4.5
-! !weight = max(ONE, distsq / rho**2)**2.5
+! !weight = max(ONE, distsq / delta**2)**4.5_RP
+! !weight = max(ONE, distsq / rho**2)**2.5_RP
 ! !weight = max(ONE, distsq / rho**2)**3
-! !weight = max(ONE, distsq / rho**2)**4.5
+! !weight = max(ONE, distsq / rho**2)**4.5_RP
 
 ! Different from NEWUOA/LINCOA, the possibility that entries in DEN become negative is handled by
 ! RESCUE. Hence the SCORE here uses DEN in contrast to ABS(DEN) in NEWUOA/LINCOA.
@@ -491,9 +491,9 @@ den_line = calden(kopt, bmat, d, xpt, zmat)
 ! How to make this condition adaptive? A naive idea is to replace the thresholds to,
 ! e.g.,1.0E-2*RHOBEG. However, in a test on 20220517, this adaptation worsened the performance. In
 ! such a test, RHOBEG must take a value that is quite different from one. We tried RHOBEG = 0.9E-2.
-!if (delbar > 1.0E-3) then
-!if (delbar > 1.0E-1) then
-if (delbar > 1.0E-2) then
+!if (delbar > 1.0E-3_RP) then
+!if (delbar > 1.0E-1_RP) then
+if (delbar > 1.0E-2_RP) then
     return
 end if
 !--------------------------------------------------------------------------------------------------!

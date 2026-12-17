@@ -2630,7 +2630,7 @@ if (scaling <= 0) then
     tdiag = ZERO
     tsubdiag = ZERO
     return
-elseif (scaling > 1.0E8 .or. scaling < 1.0E-4) then ! The thresholds are empirical.
+elseif (scaling > 1.0D8 .or. scaling < 1.0D-4) then ! The thresholds are empirical.
     A = A / scaling
     scaled = .true.
 end if
@@ -2749,7 +2749,7 @@ scaling = maxval(abs(H))
 scaled = .false.
 if (scaling <= 0) then
     return
-elseif (scaling > 1.0E6 .or. scaling < 1.0E-6) then ! 1.0E6 and 1.0E-6 are heuristic.
+elseif (scaling > 1.0D6 .or. scaling < 1.0D-6) then ! The thresholds are empirical.
     H = H / scaling
     scaled = .true.
 end if

@@ -499,7 +499,7 @@ if (nprov > 0) then
         ! Skipping an XNEW that is close but not identical to XPT(:, KPT) will cause discrepancy
         ! between [BMAT, ZMAT] and XPT, since the former has been updated, but it is not severe as
         ! the difference between XNEW and XPT(:, KPT) is tiny.
-        if (sum(abs(xnew - xpt(:, kpt))) <= 1.0E-2 * delta .or. .not. is_finite(sum(abs(xnew)))) then
+        if (sum(abs(xnew - xpt(:, kpt))) <= 1.0E-2_RP * delta .or. .not. is_finite(sum(abs(xnew)))) then
             cycle
         end if
         xpt(:, kpt) = xnew
@@ -747,7 +747,7 @@ vlag(knew) = vlag(knew) - ONE
 ! Apply Givens rotations to put zeros in the KNEW-th row of ZMAT. After this, ZMAT(KNEW, :) contains
 ! only one nonzero at ZMAT(KNEW, 1). Entries of ZMAT are treated as 0 if the moduli are quite small.
 do j = 2, npt - n - 1_IK
-    if (abs(zmat(knew, j)) > 1.0E-20 * maxval(abs(zmat))) then  ! This threshold is by Powell
+    if (abs(zmat(knew, j)) > 1.0D-20 * maxval(abs(zmat))) then  ! This threshold is by Powell
         grot = planerot(zmat(knew, [1_IK, j]))
         zmat(:, [1_IK, j]) = matprod(zmat(:, [1_IK, j]), transpose(grot))
     end if

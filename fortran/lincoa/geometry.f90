@@ -114,12 +114,12 @@ end if
 weight = max(ONE, distsq / max(TENTH * delta, rho)**2)**3  ! Powell's NEWUOA code
 ! Other possible definitions of WEIGHT.
 ! !weight = distsq**2  ! Powell's code. WRONG.
-! !weight = max(ONE, distsq / max(TENTH * delta, rho)**2)**2.5  ! Worse than power 3
-! !weight = max(ONE, distsq / max(TENTH * delta, rho)**2)**3.5  ! Worse than power 3
+! !weight = max(ONE, distsq / max(TENTH * delta, rho)**2)**2.5_RP  ! Worse than power 3
+! !weight = max(ONE, distsq / max(TENTH * delta, rho)**2)**3.5_RP  ! Worse than power 3
 ! !weight = (distsq / delta**2)**2   ! Works the same as DISTSQ**2 (as it should be).
 ! !weight = (distsq / delta**2)**3  ! Not bad
 ! !weight = max(1.0_RP, 10.0_RP * distsq / rho**2)**3
-! !weight = max(1.0_RP, 1.0E2 * distsq / rho**2)**3
+! !weight = max(1.0_RP, 1.0E2_RP * distsq / rho**2)**3
 ! !weight = max(1.0_RP, 10.0_RP * distsq / delta**2)**3
 ! !weight = max(1.0_RP, 1.0E2_RP * distsq / delta**2)**3
 !--------------------------------------------------------------------------------------------------!

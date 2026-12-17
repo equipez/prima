@@ -155,7 +155,7 @@ end if
 ! Note that the trust-region step is scale invariant.
 ! N.B.: It is faster and safer to scale by multiplying a reciprocal than by division. See
 ! https://fortran-lang.discourse.group/t/ifort-ifort-2021-8-0-1-0e-37-1-0e-38-0/
-if (maxval(abs(gopt_in)) > 1.0E12) then   ! The threshold is empirical.
+if (maxval(abs(gopt_in)) > 1.0D12) then   ! The threshold is empirical.
     modscal = max(TWO * REALMIN, ONE / maxval(abs(gopt_in)))  ! MAX: precaution against underflow.
     gopt = gopt_in * modscal
     pq = pq_in * modscal

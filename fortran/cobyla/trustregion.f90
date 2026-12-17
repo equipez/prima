@@ -120,7 +120,7 @@ b_aug = [b, ZERO]  !!MATLAB: b_aug = [b; 0];
 ! N.B.: It is faster and safer to scale by multiplying a reciprocal than by division. See
 ! https://fortran-lang.discourse.group/t/ifort-ifort-2021-8-0-1-0e-37-1-0e-38-0/
 do i = 1, m + 1_IK  ! Note that SIZE(A, 2) = SIZE(B) = M + 1 /= M.
-    if (maxval(abs(A_aug(:, i))) > 1.0E12) then
+    if (maxval(abs(A_aug(:, i))) > 1.0D12) then
         modscal = max(TWO * REALMIN, ONE / maxval(abs(A_aug(:, i)))) ! MAX: avoid underflow.
         A_aug(:, i) = A_aug(:, i) * modscal
         b_aug(i) = b_aug(i) * modscal

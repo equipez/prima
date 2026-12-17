@@ -179,12 +179,14 @@ if (DEBUGGING) then
     ! printing. Thus we relax the assertions as below.
     !call assert(is_posinf(x) .eqv. is_posinf(str2real(s)), 'IS_POSINF(X) .EQV. IS_POSINF(STR2REAL(S))', srname)
     !call assert(is_neginf(x) .eqv. is_neginf(str2real(s)), 'IS_NEGINF(X) .EQV. IS_NEGINF(STR2REAL(S))', srname)
-    call assert(x >= REALMAX * (1.0 - 10.0**(-ndgt_loc)) .eqv. str2real(s) >= REALMAX * (1.0 - 10.0**(-ndgt_loc)), &
+    call assert(x >= REALMAX * (1.0_RP - 10.0_RP**(-ndgt_loc)) .eqv. &
+        & str2real(s) >= REALMAX * (1.0_RP - 10.0_RP**(-ndgt_loc)), &
         & 'IS_POSINF(X) .EQV. IS_POSINF(STR2REAL(S))', srname)
-    call assert(x <= -REALMAX * (1.0 - 10.0**(-ndgt_loc)) .eqv. str2real(s) <= -REALMAX * (1.0 - 10.0**(-ndgt_loc)), &
+    call assert(x <= -REALMAX * (1.0_RP - 10.0_RP**(-ndgt_loc)) .eqv. &
+        & str2real(s) <= -REALMAX * (1.0_RP - 10.0_RP**(-ndgt_loc)), &
         & 'IS_NEGINF(X) .EQV. IS_NEGINF(STR2REAL(S))', srname)
     if (abs(x) < REALMAX) then
-        call assert(abs(x - str2real(s)) <= abs(x) * 10.0**(-ndgt_loc), 'STR2REAL(S) == X', srname)
+        call assert(abs(x - str2real(s)) <= abs(x) * 10.0_RP**(-ndgt_loc), 'STR2REAL(S) == X', srname)
     end if
 end if
 end function real2str_scalar
