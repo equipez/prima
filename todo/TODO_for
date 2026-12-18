@@ -8,4 +8,7 @@ After this, turn on the checking that "XHIST does not contain a repeating segmen
 
 2. After a TR or GEO step, before evaluating the objective and constraints at the new point, check
 whether the new point is indistinguishable from the trust-region center. In that case, exit the
-algorithm and set INFO to SMALL_STEP, a new return code.
+algorithm and set INFO to SMALL_STEP, a new return code. Implement a new function `isclose` to
+check whether two numbers/vectors/matrices are close and use it here. `isclose` should be analogues
+to the Python function `math.isclose`, the MATLAB function `isapprox`, and the Julia function
+`isapprox`, with parameters for relative and absolute tolerance.
