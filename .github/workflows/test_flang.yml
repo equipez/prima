@@ -128,6 +128,46 @@ jobs:
           $SEDI "s|\(^\s*\)\(call assert(\)\(y >= 0 .or. any(is_nan(x))\)\(.*$\)|\1if (.not. (\3)) then\n\1\1write(*,*) '====> x = ', x, 'y = ', y, 'p = ', p_loc, 'scaling = ', scaling, 'x/scaling = ', x/scaling, 'sumxs2', sum((x / scaling)**2), 'sumx2 = ', sum(x**2), 'sqrt(sumx2) = ', sqrt(sum(x**2))\n\1\1error stop\n\1end if\n\1\2\3\4|" linalg.f90
           cat linalg.f90
 
+      - name: Revise string.f90
+        shell: bash
+        run: |
+          cd fortran/common/
+          PYTHON=python3
+          if [[ "$RUNNER_OS" == Windows ]]; then
+              PYTHON=python
+          fi
+          "$PYTHON" - <<'PY'
+          import re
+          from pathlib import Path
+
+          path = Path("string.f90")
+          source = path.read_text().replace("\r\n", "\n")
+          for label in (
+              "IS_POSINF(X) .EQV. IS_POSINF(STR2REAL(S))",
+              "IS_NEGINF(X) .EQV. IS_NEGINF(STR2REAL(S))",
+          ):
+              pattern = re.compile(
+                  rf"(?m)^(?P<indent>[ \t]*)call assert\((?P<lhs>[^\n]+?)\s*&\n"
+                  rf"(?P<continuation>[ \t]*&[ \t]*)(?P<rhs>[^,\n]+), &\n"
+                  rf"[ \t]*&[ \t]*'{re.escape(label)}', srname\)$"
+              )
+              matches = list(pattern.finditer(source))
+              if len(matches) != 1:
+                  raise SystemExit(f"Expected one assertion for {label}, found {len(matches)}")
+              match = matches[0]
+              condition = match["lhs"].rstrip() + " &\n" + match["continuation"] + match["rhs"].strip()
+              indent = match["indent"]
+              diagnostic = (
+                  f"{indent}if (.not. ({condition})) then\n"
+                  f"{indent}    write(*,*) '====> x = ', x, 's = ', s, 'str2real(s) = ', str2real(s)\n"
+                  f"{indent}    error stop\n"
+                  f"{indent}end if\n"
+              )
+              source = source[:match.start()] + diagnostic + match.group(0) + source[match.end():]
+          path.write_text(source)
+          PY
+          cat string.f90
+
       - name: Conduct the test
         shell: bash
         run: |
