@@ -15,3 +15,5 @@ to the Python function `math.isclose`, the MATLAB function `isapprox`, and the J
 3. After the above two, turn on the checking that "XHIST does not contain a repeating segment" in
 history.f90, replacing `wassert` with `assert` in `savehist`. Remember to remove the `wassert` in
 the `use` statement in savehist.
+
+4. Implement XBASE in COBYLA?

@@ -12,7 +12,7 @@ module message_mod
 !
 ! Started: July 2020
 !
-! Last Modified: Sunday, March 31, 2024 PM04:55:58
+! Last Modified: Fri 18 Dec 2026 07:11:43 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -61,9 +61,9 @@ character(len=:), allocatable :: reason
 character(len=:), allocatable :: ret_message
 character(len=:), allocatable :: x_message
 integer :: funit ! File storage unit for the writing. Should be an integer of default kind.
-integer(IK), parameter :: valid_exit_flags(11) = [FTARGET_ACHIEVED, MAXFUN_REACHED, MAXTR_REACHED, &
+integer(IK), parameter :: valid_exit_flags(12) = [FTARGET_ACHIEVED, MAXFUN_REACHED, MAXTR_REACHED, &
     & SMALL_TR_RADIUS, TRSUBP_FAILED, NAN_INF_F, NAN_INF_X, NAN_INF_MODEL, DAMAGING_ROUNDING, &
-    & NO_SPACE_BETWEEN_BOUNDS, ZERO_LINEAR_CONSTRAINT]
+    & NO_SPACE_BETWEEN_BOUNDS, ZERO_LINEAR_CONSTRAINT, CALLBACK_TERMINATE]
 logical :: is_constrained
 real(RP) :: cstrv_loc
 

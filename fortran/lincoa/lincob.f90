@@ -15,7 +15,7 @@ module lincob_mod
 !
 ! Started: February 2022
 !
-! Last Modified: Fri 18 Dec 2026 12:38:06 AM CST
+! Last Modified: Fri 18 Dec 2026 06:14:59 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -692,7 +692,7 @@ do tr = 1, maxtr
 
     ! Report the current best value, and check if user asks for early termination.
     if (present(callback_fcn)) then
-        ! FIXME: CVAL(KOP) is WRONG! CVAL is not updated.
+        ! FIXME: CVAL(KOPT) is WRONG! CVAL is not updated.
         call callback_fcn(xbase + xpt(:, kopt), fval(kopt), nf, tr, cval(kopt), terminate=terminate)
         if (terminate) then
             info = CALLBACK_TERMINATE

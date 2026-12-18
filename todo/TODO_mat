@@ -1,3 +1,6 @@
+0. Refactor the definition of extra_linker_options in compile.m, in a way similar to the definition
+   of extra_compiler_options.
+
 1. When the MATLAB version is implemented (e.g., newuoa_mat), we may remove the 'matlab/interfaces/' directory,
 and put its content directly below matlab/
 
