@@ -12,7 +12,7 @@ case {'c', 'c++', 'cpp'}
     example_file_name = 'timestwo.c';
 otherwise
     eid = sprintf('%s:UnsupportedLang', funname);
-    error(eid, '%s: Language ''%s'' is not supported by %s.', funname, language, funname);
+    error(eid, '%s: Language %s is not supported by %s.', funname, language, funname);
 end
 path = fullfile(matlabroot, 'extern', 'examples', 'refbook', example_file_name);
 

@@ -170,17 +170,17 @@ jobs:
           echo "latest gcc version string in MATLAB libgcc is:"
           readelf -V ${matlab_libgcc} | grep -oiE 'GCC_([0-9]+)(.[0-9]+){0,2}' | sort -V | tail -1
 
-      - name: Revise getMexLibgcc and compiled.m to print necessary information
+      - name: Revise get_mex_libgcc and compiled.m to print necessary information
         shell: bash
         run: |
           cd matlab/setup_tools || exit 42
-          $SEDI 's|\(.*lddOut.*\);|\1|' getMexLibgcc.m
-          $SEDI 's|\(.*Path.*\);|\1|' getMexLibgcc.m
-          $SEDI 's|\(.*String.*\);|\1|' getMexLibgcc.m
-          $SEDI 's|\(.*Version.*\);|\1|' getMexLibgcc.m
-          cat getMexLibgcc.m
+          $SEDI 's|\(.*lddOut.*\);|\1|' get_mex_libgcc.m
+          $SEDI 's|\(.*Path.*\);|\1|' get_mex_libgcc.m
+          $SEDI 's|\(.*String.*\);|\1|' get_mex_libgcc.m
+          $SEDI 's|\(.*Version.*\);|\1|' get_mex_libgcc.m
+          cat get_mex_libgcc.m
           $SEDI 's|\(common_mex_options\s*=\s*.*$\)$|\1\ncommon_mex_options{:}|' compile.m
-          $SEDI 's|\(.*\s*=\s*getMexLibgcc().gccVersion.*\)|\1\ngetMexLibgcc() |' compile.m
+          $SEDI 's|\(.*\s*=\s*get_mex_libgcc().gccVersion.*\)|\1\nget_mex_libgcc() |' compile.m
           $SEDI 's|\(.*_version\s*=\s*.*\);|\1 |' compile.m
           $SEDI 's|\(compiler_options\s*=\s*.*\);|\1 |' compile.m
           $SEDI "s|\(if\s*~support_internal_procedures\)|verLessThan('matlab', '25.1'), verLessThan('matlab', '25.2'), compiler_manufacturer,  compiler_options, support_internal_procedures\n\1|" compile.m

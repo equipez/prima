@@ -191,7 +191,7 @@ end
 % - in this script, remove the definition of `fortd_interform` and `gateways_interform`
 % - in this script, replace 'fortd_interform' and 'gateways_interform' with 'fortd' and 'gateways'
 % - in matlab/setup_tools/clean_generated_files.m, remove the input arguments `fortd_interform` and
-% `gateways_interform` and the code that deletes the files under these two directories
+%   `gateways_interform` and the code that deletes the files under these two directories
 % - in matlab/setup_tools/compile.m, replace '.f' with '.f90' and '.F' with '.F90'
 % - in matlab/setup_tools/compile.m, remove the following comment:
 %   % N.B.: The .*90 files have become .* after the code refactoring in setup.m.

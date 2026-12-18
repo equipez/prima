@@ -84,28 +84,8 @@ end
 
 % Before starting, define the names of the compiler and linker flags to modify according to the
 % platform and compiler.
-% N.B.:
-% 1. On Windows with MinGW,  the compiler options should be passed via FCFLAGS rather than COMPFLAGS.
-% This seems to be undocumented.
-% 2. On macOS with Intel compiler, the linker options should be passed via `LDFLAGSVER`; on Windows
-% with MinGW, it is `FFLAGS`. Setting `LDFLAGS` or `LINKFLAGS` does not work, although the latter is
-% suggested at https://www.mathworks.com/help/matlab/ref/mex.html.
-if ispc && contains(compiler_manufacturer, 'intel')  % Windows with Microsoft Visual Studio compilers
-    compiler_flags_name = 'COMPFLAGS';
-    linker_flags_name = 'LINKFLAGS';
-elseif ispc && contains(compiler_manufacturer, 'gnu')  % Windows with MinGW
-    compiler_flags_name = 'FCFLAGS';
-    linker_flags_name = 'FFLAGS';
-elseif ismac && contains(compiler_manufacturer, 'intel')  % macOS with Intel compiler
-    compiler_flags_name = 'FFLAGS';
-    linker_flags_name = 'LDFLAGSVER';
-elseif ismac && contains(compiler_manufacturer, 'nag')  % macOS with nagfor
-    compiler_flags_name = 'FFLAGS';
-    linker_flags_name = 'LDFLAGS';
-else  % on Linux
-    compiler_flags_name = 'FFLAGS';
-    linker_flags_name = 'LDFLAGS';
-end
+compiler_flags_name = get_mexflags_name('Fortran', 'compiler');
+linker_flags_name = get_mexflags_name('Fortran', 'linker');
 
 % Set `extra_compiler_options` to the extra compiler options needed by the Fortran compiler.
 extra_compiler_options = '';
@@ -130,12 +110,12 @@ if contains(compiler_manufacturer, 'gnu')  % gfortran
     % First, get the major version of GCC corresponding to the libgcc used by the Fortran MEX
     % (it is $MATLABROOT/sys/os/glnxa64/libgcc_s.so.1 by default, but we will not rely on this path).
     try
-        gcc_version = getMexLibgcc().latestGccVersion;  % Latest gcc version string embedded in libgcc
+        gcc_version = get_mex_libgcc().latestGccVersion;  % Latest gcc version string embedded in libgcc
     catch exception
         gcc_version = '';
-        % As of 20250902, getMexLibgcc supports only Linux; indeed, if MEX is configured according
+        % As of 20250902, get_mex_libgcc supports only Linux; indeed, if MEX is configured according
         % to the documentation of MathWorks, compiler_manufacturer contains 'gnu' only on Linux
-        % and Windows with MinGW, but getMexLibgcc uses ldd, which is not included in MinGW.
+        % and Windows with MinGW, but get_mex_libgcc uses ldd, which is not included in MinGW.
         if verbose && isunix && ~ismac
             warning('prima:FailToGetGccVersion', 'Fail to get the version of libgcc: %s', exception.message);
         end
@@ -157,8 +137,8 @@ elseif contains(compiler_manufacturer, 'intel')  % Intel compiler
 elseif contains(compiler_manufacturer, 'nag')  % NAG compiler
     extra_compiler_options = [extra_compiler_options, ' -g -recursive -thread_safe'];
 else
-    warning('prima:UnrecognizedCompiler', 'Unrecognized compiler %s. The package may not work.', ...
-        compiler_configurations.Name);
+    warning('prima:UnrecognizedCompiler', 'Unrecognized compiler %s on platform %s. The package may not work.', ...
+        compiler_configurations.Name, computer());
 end
 
 % Set `compiler_options` so that `extra_compiler_options` is appended to the compiler flags when

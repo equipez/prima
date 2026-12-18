@@ -1,5 +1,5 @@
-function info = getMexLibgcc()
-%GETMEXLIBGCC Resolve libgcc_s used by the current configuration of Fortran MEX and its GCC version.
+function info = get_mex_libgcc()
+%GET_MEX_LIBGCC Resolve libgcc_s used by the current configuration of Fortran MEX and its GCC version.
 % Output struct fields:
 %   libgccPath: full path to the resolved libgcc_s.so.1; empty if not detectable
 %   libgccStrings: strings embedded in libgcc_s.so.1 (a string separated by line breaks); empty if not detectable
