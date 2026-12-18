@@ -5,3 +5,7 @@ objective and constraints at X, assuming them to have the values at the closest 
 N.B.: If this happens, do NOT include X into the filter, as F and CONSTR are inaccurate.
 
 After this, turn on the checking that "XHIST does not contain a repeating segment". See history.f90.
+
+2. After a TR or GEO step, before evaluating the objective and constraints at the new point, check
+whether the new point is indistinguishable from the trust-region center. In that case, exit the
+algorithm and set INFO to SMALL_STEP, a new return code.
