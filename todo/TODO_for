@@ -4,11 +4,14 @@ If X is close to one of the points in the interpolation set, then we do not eval
 objective and constraints at X, assuming them to have the values at the closest point.
 N.B.: If this happens, do NOT include X into the filter, as F and CONSTR are inaccurate.
 
-After this, turn on the checking that "XHIST does not contain a repeating segment". See history.f90.
-
 2. After a TR or GEO step, before evaluating the objective and constraints at the new point, check
 whether the new point is indistinguishable from the trust-region center. In that case, exit the
-algorithm and set INFO to SMALL_STEP, a new return code. Implement a new function `isclose` to
+algorithm and set INFO to SMALL_STEP, a new return code, whose value will be 4 (remember to update
+the comments and postprima.m). Implement a new function `isclose` to
 check whether two numbers/vectors/matrices are close and use it here. `isclose` should be analogues
 to the Python function `math.isclose`, the MATLAB function `isapprox`, and the Julia function
 `isapprox`, with parameters for relative and absolute tolerance.
+
+3. After the above two, turn on the checking that "XHIST does not contain a repeating segment" in
+history.f90, replacing `wassert` with `assert` in `savehist`. Remember to remove the `wassert` in
+the `use` statement in savehist.
