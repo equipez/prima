@@ -131,41 +131,14 @@ jobs:
       - name: Revise string.f90
         shell: bash
         run: |
-          cd fortran/common/
-          PYTHON=python3
-          if [[ "$RUNNER_OS" == Windows ]]; then
-              PYTHON=python
+          SEDI="sed -i"
+          if [[ $(uname) = 'Darwin' ]]; then  # macOS uses BSD sed, which does not understand \s or \n
+              brew install gnu-sed
+              SEDI="gsed -i"
           fi
-          "$PYTHON" - <<'PY'
-          import re
-          from pathlib import Path
-
-          path = Path("string.f90")
-          source = path.read_text().replace("\r\n", "\n")
-          for label in (
-              "IS_POSINF(X) .EQV. IS_POSINF(STR2REAL(S))",
-              "IS_NEGINF(X) .EQV. IS_NEGINF(STR2REAL(S))",
-          ):
-              pattern = re.compile(
-                  rf"(?m)^(?P<indent>[ \t]*)call assert\((?P<lhs>[^\n]+?)\s*&\n"
-                  rf"(?P<continuation>[ \t]*&[ \t]*)(?P<rhs>[^,\n]+), &\n"
-                  rf"[ \t]*&[ \t]*'{re.escape(label)}', srname\)$"
-              )
-              matches = list(pattern.finditer(source))
-              if len(matches) != 1:
-                  raise SystemExit(f"Expected one assertion for {label}, found {len(matches)}")
-              match = matches[0]
-              condition = match["lhs"].rstrip() + " &\n" + match["continuation"] + match["rhs"].strip()
-              indent = match["indent"]
-              diagnostic = (
-                  f"{indent}if (.not. ({condition})) then\n"
-                  f"{indent}    write(*,*) '====> x = ', x, 's = ', s, 'str2real(s) = ', str2real(s)\n"
-                  f"{indent}    error stop\n"
-                  f"{indent}end if\n"
-              )
-              source = source[:match.start()] + diagnostic + match.group(0) + source[match.end():]
-          path.write_text(source)
-          PY
+          cd fortran/common/
+          $SEDI "s|^\(    \)call assert(x >= REALMAX.*\.eqv\. &$|\1if (.not. (x >= REALMAX * (1.0_RP - 10.0_RP**(-ndgt_loc)) .eqv. \n\1    \& str2real(s) >= REALMAX * (1.0_RP - 10.0_RP**(-ndgt_loc)))) then\n\1    write(*,*) '====> x = ', x, 's = ', s, 'str2real(s) = ', str2real(s)\n\1    error stop\n\1end if\n&|" string.f90
+          $SEDI "s|^\(    \)call assert(x <= -REALMAX.*\.eqv\. &$|\1if (.not. (x <= -REALMAX * (1.0_RP - 10.0_RP**(-ndgt_loc)) .eqv. \n\1    \& str2real(s) <= -REALMAX * (1.0_RP - 10.0_RP**(-ndgt_loc)))) then\n\1    write(*,*) '====> x = ', x, 's = ', s, 'str2real(s) = ', str2real(s)\n\1    error stop\n\1end if\n&|" string.f90
           cat string.f90
 
       - name: Conduct the test
