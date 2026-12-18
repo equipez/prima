@@ -131,6 +131,7 @@ jobs:
       - name: Revise string.f90
         shell: bash
         run: |
+          SEDI="sed -i"
           if [[ $(uname) = 'Darwin' ]]; then  # macOS uses BSD sed, which does not understand \s or \n
               brew install gnu-sed
               SEDI="gsed -i"
