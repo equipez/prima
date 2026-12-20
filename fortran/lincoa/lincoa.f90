@@ -36,7 +36,7 @@ module lincoa_mod
 !
 ! Started: February 2022
 !
-! Last Modified: Sunday, April 07, 2024 PM04:11:56
+! Last Modified: Sun 20 Dec 2026 04:33:44 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -516,7 +516,11 @@ call preproc(solver, n, iprint_loc, maxfun_loc, maxhist_loc, ftarget_loc, rhobeg
 ! if they are requested; replace MAXFUN with 0 for the history that is not requested.
 call prehist(maxhist_loc, n, present(xhist), xhist_loc, present(fhist), fhist_loc, present(chist), chist_loc)
 
-! Wrap the linear and bound constraints into a single constraint: AMAT^T*X <= BVEC.
+! Wrap the linear and bound constraints into a single constraint: AMAT^T*X <= BVEC. This is what the
+! algorithm handles. The computations in LINCOB needs AMAT and BVEC only, not AINEQ, BINEQ, AEQ, BEQ,
+! XL, and XU. But we need to pass the original constraints to LINCOB for the calculation of CONSTR
+! and CSTRV, which are the constraint values and the constraint violation of the original constraints.
+! They are used to print / record the progress of the algorithm and to select the returned X.
 call get_lincon(Aeq_loc, Aineq_loc, beq_loc, bineq_loc, rhoend_loc, xl_loc, xu_loc, x, amat, bvec)
 
 !-------------------- Call LINCOB, which performs the real calculations. --------------------------!

@@ -15,7 +15,7 @@ module lincob_mod
 !
 ! Started: February 2022
 !
-! Last Modified: Sun 20 Dec 2026 10:47:49 AM CST
+! Last Modified: Sun 20 Dec 2026 04:38:59 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -451,7 +451,7 @@ do tr = 1, maxtr
         call evaluate(calfun, x, f)
         nf = nf + 1_IK
 
-        ! Evaluate the constraints.
+        ! Evaluate the constraints, for recording/printing the progress and selecting the returned X.
         constr_leq = matprod(Aeq, x) - beq
         constr = [xl(ixl) - x(ixl), x(ixu) - xu(ixu), -constr_leq, constr_leq, matprod(Aineq, x) - bineq]
         cstrv = maximum([ZERO, constr])
@@ -609,7 +609,7 @@ do tr = 1, maxtr
         call evaluate(calfun, x, f)
         nf = nf + 1_IK
 
-        ! Evaluate the constraints.
+        ! Evaluate the constraints, for recording/printing the progress and selecting the returned X.
         constr_leq = matprod(Aeq, x) - beq
         constr = [xl(ixl) - x(ixl), x(ixu) - xu(ixu), -constr_leq, constr_leq, matprod(Aineq, x) - bineq]
         cstrv = maximum([ZERO, constr])
