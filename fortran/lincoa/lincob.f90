@@ -15,7 +15,7 @@ module lincob_mod
 !
 ! Started: February 2022
 !
-! Last Modified: Fri 18 Dec 2026 06:14:59 PM CST
+! Last Modified: Sun 20 Dec 2026 10:47:49 AM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -451,7 +451,7 @@ do tr = 1, maxtr
         call evaluate(calfun, x, f)
         nf = nf + 1_IK
 
-        ! Evaluate the constraints. They are used only for printing messages.
+        ! Evaluate the constraints.
         constr_leq = matprod(Aeq, x) - beq
         constr = [xl(ixl) - x(ixl), x(ixu) - xu(ixu), -constr_leq, constr_leq, matprod(Aineq, x) - bineq]
         cstrv = maximum([ZERO, constr])
@@ -501,6 +501,7 @@ do tr = 1, maxtr
             xosav = xpt(:, kopt)
             call updateh(knew_tr, kopt, d, xpt, idz, bmat, zmat)
             call updatexf(knew_tr, ximproved, f, xosav + d, kopt, fval, xpt)
+            cval(knew_tr) = cstrv
             call updateq(idz, knew_tr, ximproved, bmat, d, moderr, xdrop, xosav, xpt, zmat, gopt, hq, pq)
 
             ! Establish the alternative model, namely the least Frobenius norm interpolant. Replace
@@ -608,7 +609,7 @@ do tr = 1, maxtr
         call evaluate(calfun, x, f)
         nf = nf + 1_IK
 
-        ! Evaluate the constraints. They are used only for printing messages.
+        ! Evaluate the constraints.
         constr_leq = matprod(Aeq, x) - beq
         constr = [xl(ixl) - x(ixl), x(ixu) - xu(ixu), -constr_leq, constr_leq, matprod(Aineq, x) - bineq]
         cstrv = maximum([ZERO, constr])
@@ -645,6 +646,7 @@ do tr = 1, maxtr
         xosav = xpt(:, kopt)
         call updateh(knew_geo, kopt, d, xpt, idz, bmat, zmat)
         call updatexf(knew_geo, ximproved, f, xosav + d, kopt, fval, xpt)
+        cval(knew_geo) = cstrv
         call updateq(idz, knew_geo, ximproved, bmat, d, moderr, xdrop, xosav, xpt, zmat, gopt, hq, pq)
 
         ! Establish the alternative model, namely the least Frobenius norm interpolant. Replace the
@@ -692,7 +694,6 @@ do tr = 1, maxtr
 
     ! Report the current best value, and check if user asks for early termination.
     if (present(callback_fcn)) then
-        ! FIXME: CVAL(KOPT) is WRONG! CVAL is not updated.
         call callback_fcn(xbase + xpt(:, kopt), fval(kopt), nf, tr, cval(kopt), terminate=terminate)
         if (terminate) then
             info = CALLBACK_TERMINATE
