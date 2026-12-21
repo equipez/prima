@@ -24,3 +24,12 @@ are very small.
 
 6. The positioning of CHECKEXIT varies among the solvers. Make it consistent. Check exit as soon as
    possible after the new point is computed.
+   To do this, for UOBYQA, NEWUOA, and BOBYQA, we need to select X from X and XBASE + XPT(:, KOPT),
+   because [X, F] may not have been integrated into [XPT, FVAL] yet. This would need [X, F] to hold
+   always the last computed point; if the latest D does not trigger a new evaluation and F is taken
+   from the closest point, then X should also be updated to that point. Consequently, X is not
+   always XBASE + XPT(:, KOPT) + D.
+7. In uobyqb.f90 and newuob.f90, the trial of the Newton-Raphson step is based on the distance
+   between X and XBASE + XPT(:, KOPT). Change it to DNORM as in BOBYQA.
+8. Due to the reuse of closest points, we may need to update FMSG to reflect that some function
+   evaluations are skipped.
