@@ -15,7 +15,7 @@ module lincob_mod
 !
 ! Started: February 2022
 !
-! Last Modified: Sun 20 Dec 2026 04:38:59 PM CST
+! Last Modified: Mon 21 Dec 2026 03:00:02 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -456,12 +456,12 @@ do tr = 1, maxtr
         constr = [xl(ixl) - x(ixl), x(ixu) - xu(ixu), -constr_leq, constr_leq, matprod(Aineq, x) - bineq]
         cstrv = maximum([ZERO, constr])
 
-        ! Print a message about the function evaluation according to IPRINT.
-        call fmsg(solver, 'Trust region', iprint, nf, delta, f, x, cstrv, constr)
         ! Save X, F, CSTRV into the history.
         call savehist(nf, x, xhist, f, fhist, cstrv, chist)
         ! Save X, F, CSTRV into the filter.
         call savefilt(cstrv, ctol, cweight, f, x, nfilt, cfilt, ffilt, xfilt)
+        ! Print a message about the function evaluation according to IPRINT.
+        call fmsg(solver, 'Trust region', iprint, nf, delta, f, x, cstrv, constr)
 
         ! Check whether to exit.
         subinfo = checkexit(maxfun, nf, cstrv, ctol, f, ftarget, x)
@@ -614,12 +614,12 @@ do tr = 1, maxtr
         constr = [xl(ixl) - x(ixl), x(ixu) - xu(ixu), -constr_leq, constr_leq, matprod(Aineq, x) - bineq]
         cstrv = maximum([ZERO, constr])
 
-        ! Print a message about the function evaluation according to IPRINT.
-        call fmsg(solver, 'Geometry', iprint, nf, delbar, f, x, cstrv, constr)
         ! Save X, F, CSTRV into the history.
         call savehist(nf, x, xhist, f, fhist, cstrv, chist)
         ! Save X, F, CSTRV into the filter.
         call savefilt(cstrv, ctol, cweight, f, x, nfilt, cfilt, ffilt, xfilt)
+        ! Print a message about the function evaluation according to IPRINT.
+        call fmsg(solver, 'Geometry', iprint, nf, delbar, f, x, cstrv, constr)
 
         ! Check whether to exit.
         subinfo = checkexit(maxfun, nf, cstrv, ctol, f, ftarget, x)
@@ -711,13 +711,13 @@ if (info == SMALL_TR_RADIUS .and. shortd .and. dnorm > TENTH * rhoend .and. nf <
     constr_leq = matprod(Aeq, x) - beq
     constr = [xl(ixl) - x(ixl), x(ixu) - xu(ixu), -constr_leq, constr_leq, matprod(Aineq, x) - bineq]
     cstrv = maximum([ZERO, constr])
-    ! Print a message about the function evaluation according to IPRINT.
-    ! Zaikun 20230512: DELTA has been updated. RHO is only indicative here. TO BE IMPROVED.
-    call fmsg(solver, 'Trust region', iprint, nf, rho, f, x, cstrv, constr)
     ! Save X, F, CSTRV into the history.
     call savehist(nf, x, xhist, f, fhist, cstrv, chist)
     ! Save X, F, CSTRV into the filter.
     call savefilt(cstrv, ctol, cweight, f, x, nfilt, cfilt, ffilt, xfilt)
+    ! Print a message about the function evaluation according to IPRINT.
+    ! Zaikun 20230512: DELTA has been updated. RHO is only indicative here. TO BE IMPROVED.
+    call fmsg(solver, 'Trust region', iprint, nf, rho, f, x, cstrv, constr)
 end if
 
 ! Return the best calculated values of the variables.

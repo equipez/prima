@@ -18,7 +18,7 @@ module rescue_mod
 !
 ! Started: February 2022
 !
-! Last Modified: Mon 07 Dec 2026 04:44:09 PM CST
+! Last Modified: Mon 21 Dec 2026 03:00:28 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -511,10 +511,10 @@ if (nprov > 0) then
         call evaluate(calfun, x, f)
         nf = nf + 1_IK
 
-        ! Print a message about the function evaluation according to IPRINT.
-        call fmsg(solver, 'Rescue', iprint, nf, delta, f, x)
         ! Save X, F into the history.
         call savehist(nf, x, xhist, f, fhist)
+        ! Print a message about the function evaluation according to IPRINT.
+        call fmsg(solver, 'Rescue', iprint, nf, delta, f, x)
 
         ! Update FVAL and KOPT.
         fval(kpt) = f

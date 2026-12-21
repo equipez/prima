@@ -8,7 +8,7 @@ module uobyqb_mod
 !
 ! Started: February 2022
 !
-! Last Modified: Wed 08 Apr 2026 06:39:00 PM CST
+! Last Modified: Mon 21 Dec 2026 08:41:02 AM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -305,7 +305,7 @@ do tr = 1, maxtr
     else
         ! Calculate the next value of the objective function.
         ! If X is close to one of the points in the interpolation set, then we do not evaluate the
-        ! objective function X, assuming it to have the value at the closest point.
+        ! objective function at X, assuming it to have the value at the closest point.
         x = xbase + (xpt(:, kopt) + d)
         distsq = [(sum((x - (xbase + xpt(:, k)))**2, dim=1), k=1, npt)]  ! Implied do-loop
         !!MATLAB: distsq = sum((x - (xbase + xpt))**2, 1)  % Implicit expansion
@@ -469,7 +469,7 @@ do tr = 1, maxtr
 
         ! Calculate the next value of the objective function.
         ! If X is close to one of the points in the interpolation set, then we do not evaluate the
-        ! objective function X, assuming it to have the value at the closest point.
+        ! objective function at X, assuming it to have the value at the closest point.
         x = xbase + (xpt(:, kopt) + d)
         distsq = [(sum((x - (xbase + xpt(:, k)))**2, dim=1), k=1, npt)]  ! Implied do-loop
         !!MATLAB: distsq = sum((x - (xbase + xpt))**2, 1)  % Implicit expansion

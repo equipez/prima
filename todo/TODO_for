@@ -17,3 +17,10 @@ history.f90, replacing `wassert` with `assert` in `savehist`. Remember to remove
 the `use` statement in savehist.
 
 4. Implement XBASE in COBYLA?
+
+5. For 1, and for deciding whether to shift xbase, the comparison of distances use squaered
+distances instead of distances. Change to distances may avoid underflow issues when the distances
+are very small.
+
+6. The positioning of CHECKEXIT varies among the solvers. Make it consistent. Check exit as soon as
+   possible after the new point is computed.

@@ -32,7 +32,7 @@ module bobyqb_mod
 !
 ! Started: February 2022
 !
-! Last Modified: Wed 08 Apr 2026 06:38:40 PM CST
+! Last Modified: Mon 21 Dec 2026 03:06:54 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -357,10 +357,10 @@ do tr = 1, maxtr
         nf = nf + 1_IK
         rescued = .false.  ! Set RESCUED to FALSE after evaluating F at a new point.
 
-        ! Print a message about the function evaluation according to IPRINT.
-        call fmsg(solver, 'Trust region', iprint, nf, delta, f, x)
         ! Save X, F into the history.
         call savehist(nf, x, xhist, f, fhist)
+        ! Print a message about the function evaluation according to IPRINT.
+        call fmsg(solver, 'Trust region', iprint, nf, delta, f, x)
 
         ! Check whether to exit
         subinfo = checkexit(maxfun, nf, f, ftarget, x)
@@ -567,10 +567,10 @@ do tr = 1, maxtr
             nf = nf + 1_IK
             rescued = .false.  ! Set RESCUED to FALSE after evaluating F at a new point.
 
-            ! Print a message about the function evaluation according to IPRINT.
-            call fmsg(solver, 'Geometry', iprint, nf, delbar, f, x)
             ! Save X, F into the history.
             call savehist(nf, x, xhist, f, fhist)
+            ! Print a message about the function evaluation according to IPRINT.
+            call fmsg(solver, 'Geometry', iprint, nf, delbar, f, x)
 
             ! Check whether to exit
             subinfo = checkexit(maxfun, nf, f, ftarget, x)
@@ -653,15 +653,15 @@ if (info == SMALL_TR_RADIUS .and. shortd .and. dnorm > TENTH * rhoend .and. nf <
     x = xinbd(xbase, xpt(:, kopt) + d, xl, xu, sl, su)  ! In precise arithmetic, X = XBASE + XOPT + D.
     call evaluate(calfun, x, f)
     nf = nf + 1_IK
+    ! Save X, F into the history.
+    call savehist(nf, x, xhist, f, fhist)
     ! Print a message about the function evaluation according to IPRINT.
     ! Zaikun 20230512: DELTA has been updated. RHO is only indicative here. TO BE IMPROVED.
     call fmsg(solver, 'Trust region', iprint, nf, rho, f, x)
-    ! Save X, F into the history.
-    call savehist(nf, x, xhist, f, fhist)
 end if
 
 ! Choose the [X, F] to return: either the current [X, F] or [XBASE + XOPT, FOPT].
-if (fval(kopt) < f .or. is_nan(f)) then
+if (fval(kopt) <= f .or. is_nan(f)) then
     x = xinbd(xbase, xpt(:, kopt), xl, xu, sl, su)  ! In precise arithmetic, X = XBASE + XOPT.
     f = fval(kopt)
 end if
