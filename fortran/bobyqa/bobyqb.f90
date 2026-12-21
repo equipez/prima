@@ -32,7 +32,7 @@ module bobyqb_mod
 !
 ! Started: February 2022
 !
-! Last Modified: Mon 21 Dec 2026 03:28:11 PM CST
+! Last Modified: Tue 22 Dec 2026 01:33:30 AM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -148,6 +148,7 @@ logical :: accurate_mod
 logical :: adequate_geo
 logical :: bad_trstep
 logical :: close_itpset
+logical :: evaluated
 logical :: improve_geo
 logical :: reduce_rho
 logical :: rescued
@@ -230,9 +231,12 @@ if (present(callback_fcn)) then
     end if
 end if
 
-! Initialize X and F according to KOPT.
+! Initialize X and F according to KOPT. EVALUATED indicates whether the objective function is
+! evaluated at X. We may skip the evaluation at X if it is too close to an interpolation point,
+! in which case we set F to the value at the closest interpolation point and EVALUATED to FALSE.
 x = xinbd(xbase, xpt(:, kopt), xl, xu, sl, su)  ! In precise arithmetic, X = XBASE + XOPT.
 f = fval(kopt)
+evaluated = .true.
 
 ! Finish the initialization if INITXF completed normally and CALLBACK did not request termination;
 ! otherwise, do not proceed, as XPT etc may be uninitialized, leading to errors or exceptions.
@@ -352,18 +356,31 @@ do tr = 1, maxtr
         ebound = errbd(crvmin, d, gopt, hq, moderr_rec, pq, rho, sl, su, xpt(:, kopt), xpt)
     else
         ! Calculate the next value of the objective function.
+        ! If X is close to one of the points in the interpolation set, then we do not evaluate the
+        ! objective function at X, assuming it to have the value at the closest point.
         x = xinbd(xbase, xpt(:, kopt) + d, xl, xu, sl, su)  ! X = XBASE + XOPT + D without rounding.
-        call evaluate(calfun, x, f)
-        nf = nf + 1_IK
-        rescued = .false.  ! Set RESCUED to FALSE after evaluating F at a new point.
+        distsq = [(sum((x - xinbd(xbase, xpt(:, k), xl, xu, sl, su))**2, dim=1), k=1, npt)]  ! Implied do-loop
+        !!MATLAB: distsq = sum((x - xinbd(xbase, xpt, xl, xu, sl, su)).^2, 1)  % Implicit expansion
+        k = int(minloc(distsq, dim=1), kind(k))
+        if (distsq(k) <= (1.0E-3_RP * rhoend)**2) then
+            f = fval(k)
+            evaluated = .false.
+            subinfo = INFO_DFT  ! Replace the call to CHECKEXIT.
+        else
+            ! Evaluate the objective function at X, taking care of possible Inf/NaN values.
+            call evaluate(calfun, x, f)
+            nf = nf + 1_IK
+            evaluated = .true.
+            ! Save X, F into the history.
+            call savehist(nf, x, xhist, f, fhist)
+            ! Check whether to exit due to MAXFUN, FTARGET, etc.
+            subinfo = checkexit(maxfun, nf, f, ftarget, x)
+        end if
+        rescued = .false.  ! Set RESCUED to FALSE after taking a new point.
 
-        ! Save X, F into the history.
-        call savehist(nf, x, xhist, f, fhist)
         ! Print a message about the function evaluation according to IPRINT.
         call fmsg(solver, 'Trust region', iprint, nf, delta, f, x)
 
-        ! Check whether to exit
-        subinfo = checkexit(maxfun, nf, f, ftarget, x)
         if (subinfo /= INFO_DFT) then
             info = subinfo
             exit
@@ -562,18 +579,31 @@ do tr = 1, maxtr
             moderr_rec = REALMAX
         else
             ! Calculate the next value of the objective function.
+            ! If X is close to one of the points in the interpolation set, then we do not evaluate
+            ! the objective function at X, assuming it to have the value at the closest point.
             x = xinbd(xbase, xpt(:, kopt) + d, xl, xu, sl, su)  ! X = XBASE + XOPT + D without rounding.
-            call evaluate(calfun, x, f)
-            nf = nf + 1_IK
-            rescued = .false.  ! Set RESCUED to FALSE after evaluating F at a new point.
+            distsq = [(sum((x - xinbd(xbase, xpt(:, k), xl, xu, sl, su))**2, dim=1), k=1, npt)]  ! Implied do-loop
+            !!MATLAB: distsq = sum((x - xinbd(xbase, xpt, xl, xu, sl, su)).^2, 1)  % Implicit expansion
+            k = int(minloc(distsq, dim=1), kind(k))
+            if (distsq(k) <= (1.0E-3_RP * rhoend)**2) then
+                f = fval(k)
+                evaluated = .false.
+                subinfo = INFO_DFT  ! Replace the call to CHECKEXIT.
+            else
+                ! Evaluate the objective function at X, taking care of possible Inf/NaN values.
+                call evaluate(calfun, x, f)
+                nf = nf + 1_IK
+                evaluated = .true.
+                ! Save X, F into the history.
+                call savehist(nf, x, xhist, f, fhist)
+                ! Check whether to exit due to MAXFUN, FTARGET, etc.
+                subinfo = checkexit(maxfun, nf, f, ftarget, x)
+            end if
+            rescued = .false.  ! Set RESCUED to FALSE after taking a new point.
 
-            ! Save X, F into the history.
-            call savehist(nf, x, xhist, f, fhist)
             ! Print a message about the function evaluation according to IPRINT.
             call fmsg(solver, 'Geometry', iprint, nf, delbar, f, x)
 
-            ! Check whether to exit
-            subinfo = checkexit(maxfun, nf, f, ftarget, x)
             if (subinfo /= INFO_DFT) then
                 info = subinfo
                 exit
@@ -651,17 +681,26 @@ end do  ! End of DO TR = 1, MAXTR. The iterative procedure ends.
 ! Return from the calculation, after trying the Newton-Raphson step if it has not been tried yet.
 if (info == SMALL_TR_RADIUS .and. shortd .and. dnorm > TENTH * rhoend .and. nf < maxfun) then
     x = xinbd(xbase, xpt(:, kopt) + d, xl, xu, sl, su)  ! In precise arithmetic, X = XBASE + XOPT + D.
-    call evaluate(calfun, x, f)
-    nf = nf + 1_IK
-    ! Save X, F into the history.
-    call savehist(nf, x, xhist, f, fhist)
+    distsq = [(sum((x - xinbd(xbase, xpt(:, k), xl, xu, sl, su))**2, dim=1), k=1, npt)]  ! Implied do-loop
+    !!MATLAB: distsq = sum((x - xinbd(xbase, xpt, xl, xu, sl, su)).^2, 1)  % Implicit expansion
+    k = int(minloc(distsq, dim=1), kind(k))
+    if (distsq(k) <= (TENTH * rhoend)**2) then
+        f = fval(k)
+        evaluated = .false.
+    else
+        call evaluate(calfun, x, f)
+        nf = nf + 1_IK
+        evaluated = .true.
+        ! Save X, F into the history.
+        call savehist(nf, x, xhist, f, fhist)
+    end if
     ! Print a message about the function evaluation according to IPRINT.
     ! Zaikun 20230512: DELTA has been updated. RHO is only indicative here. TO BE IMPROVED.
     call fmsg(solver, 'Trust region', iprint, nf, rho, f, x)
 end if
 
 ! Choose the [X, F] to return: either the current [X, F] or [XBASE + XOPT, FOPT].
-if (fval(kopt) < f .or. is_nan(f)) then
+if (fval(kopt) < f .or. is_nan(f) .or. .not. evaluated) then
     x = xinbd(xbase, xpt(:, kopt), xl, xu, sl, su)  ! In precise arithmetic, X = XBASE + XOPT.
     f = fval(kopt)
 end if
