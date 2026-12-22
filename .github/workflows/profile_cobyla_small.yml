@@ -76,7 +76,7 @@ jobs:
           submodules: recursive
       - name: Set norma to the last commit to prepare for profiling
         if: ${{ matrix.competitor == 'norma' }}
-        run: git checkout HEAD^ && cd .development && bash ./archnorma && cd ../ && git checkout -
+        run: git checkout HEAD^ && cd .development && bash ./archnorma && cd ../ && git checkout - && git status && git -C .development status 
 
 
       - name: Clone GitHub Actions Scripts
