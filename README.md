@@ -481,7 +481,9 @@ here, please [open a GitHub issue](https://github.com/libprima/prima/issues).
 ### Ports and interfaces of PRIMA developed by others
 
 Here are some projects that provide ports or interfaces of PRIMA (rather than the original Fortran
-77 implementation of the solvers). They are developed by **others**. I do not take credit or responsibility.
+77 implementation of the solvers). They are developed by **others**. 
+I do not take credit or responsibility.
+They are listed here only for information, not for endorsement. 
 If you would like your project to be listed here, please [open a GitHub issue](https://github.com/libprima/prima/issues).
 
 - [Basin](https://github.com/jolars/basin#acknowledgements), a unified interface to numerical optimization in Rust, by [Johan Larsson](https://jolars.co/)
@@ -489,3 +491,5 @@ If you would like your project to be listed here, please [open a GitHub issue](h
 - [FrankenSciPy](https://github.com/Dicklesworthstone/frankenscipy/blob/main/crates/fsci-opt/src/cobyla.rs), a Rust reimplementation of SciPy's core numerical routines, by [Jeffrey Emanuel](https://jeffreyemanuel.com/)
 - [modelcompR](https://adamrsophie.r-universe.dev/articles/modelcompR/optimization.html), symbolic numeric modeling in R, by [Adam R. Sophie](https://adamrsophie.r-universe.dev/)
 - [zuprima](https://pedrobtz.github.io/zuprima/), an R package for derivative-free optimization based on PRIMA, by [Pedro Baltazar](https://web.ist.utl.pt/pedro.baltazar/)
+- [HumpDay](https://humpday.microprediction.org), derivative-free optimization algorithms in Python and JavaScript with no dependencies, by [Peter Cotton](https://home.microprediction.org/) et al.
+- [SciJIT](https://shmuel-gilbaum.github.io/SciJit/), a Scipy-equivalent library callable from inside numba @njit code, by [Shmuel Gilbaum](https://github.com/Shmuel-Gilbaum)
