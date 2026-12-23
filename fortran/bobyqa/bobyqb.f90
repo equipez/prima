@@ -32,7 +32,7 @@ module bobyqb_mod
 !
 ! Started: February 2022
 !
-! Last Modified: Tue 22 Dec 2026 11:15:04 AM CST
+! Last Modified: Wed 23 Dec 2026 07:36:44 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -362,7 +362,7 @@ do tr = 1, maxtr
         distsq = [(sum((x - xinbd(xbase, xpt(:, k), xl, xu, sl, su))**2, dim=1), k=1, npt)]  ! Implied do-loop
         !!MATLAB: distsq = sum((x - xinbd(xbase, xpt, xl, xu, sl, su)).^2, 1)  % Implicit expansion
         k = int(minloc(distsq, dim=1), kind(k))
-        if (distsq(k) <= (1.0E-5_RP * rhoend)**2) then
+        if (distsq(k) <= (1.0E-1_RP * rhoend)**2) then
             f = fval(k)
             evaluated = .false.
             subinfo = INFO_DFT  ! Replace the call to CHECKEXIT.
@@ -585,7 +585,7 @@ do tr = 1, maxtr
             distsq = [(sum((x - xinbd(xbase, xpt(:, k), xl, xu, sl, su))**2, dim=1), k=1, npt)]  ! Implied do-loop
             !!MATLAB: distsq = sum((x - xinbd(xbase, xpt, xl, xu, sl, su)).^2, 1)  % Implicit expansion
             k = int(minloc(distsq, dim=1), kind(k))
-            if (distsq(k) <= (1.0E-5_RP * rhoend)**2) then
+            if (distsq(k) <= (1.0E-1_RP * rhoend)**2) then
                 f = fval(k)
                 evaluated = .false.
                 subinfo = INFO_DFT  ! Replace the call to CHECKEXIT.
