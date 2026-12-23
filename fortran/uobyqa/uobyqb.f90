@@ -8,7 +8,7 @@ module uobyqb_mod
 !
 ! Started: February 2022
 !
-! Last Modified: Mon 21 Dec 2026 08:41:02 AM CST
+! Last Modified: Wed 23 Dec 2026 11:03:06 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -310,7 +310,7 @@ do tr = 1, maxtr
         distsq = [(sum((x - (xbase + xpt(:, k)))**2, dim=1), k=1, npt)]  ! Implied do-loop
         !!MATLAB: distsq = sum((x - (xbase + xpt))**2, 1)  % Implicit expansion
         k = int(minloc(distsq, dim=1), kind(k))
-        if (distsq(k) <= (1.0E-4_RP * rhoend)**2) then
+        if (distsq(k) <= (1.0E-3_RP * rhoend)**2) then
             f = fval(k)
         else
             ! Evaluate the objective function at X, taking care of possible Inf/NaN values.
@@ -474,7 +474,7 @@ do tr = 1, maxtr
         distsq = [(sum((x - (xbase + xpt(:, k)))**2, dim=1), k=1, npt)]  ! Implied do-loop
         !!MATLAB: distsq = sum((x - (xbase + xpt))**2, 1)  % Implicit expansion
         k = int(minloc(distsq, dim=1), kind(k))
-        if (distsq(k) <= (1.0E-4_RP * rhoend)**2) then
+        if (distsq(k) <= (1.0E-3_RP * rhoend)**2) then
             f = fval(k)
         else
             ! Evaluate the objective function at X, taking care of possible Inf/NaN values.

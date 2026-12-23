@@ -17,7 +17,7 @@ module cobylb_mod
 !
 ! Started: July 2021
 !
-! Last Modified: Wed 09 Sep 2026 11:46:18 PM CST
+! Last Modified: Thu 24 Dec 2026 12:03:21 AM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -387,7 +387,7 @@ do tr = 1, maxtr
         distsq(1:n) = [(sum((x - (sim(:, n + 1) + sim(:, j)))**2), j=1, n)]  ! Implied do-loop
         !!MATLAB: distsq(1:n) = sum((x - (sim(:,1:n) + sim(:, n+1)))**2, 1)  % Implicit expansion
         j = int(minloc(distsq, dim=1), kind(j))
-        if (distsq(j) <= (1.0E-4_RP * rhoend)**2) then
+        if (distsq(j) <= (1.0E-3_RP * rhoend)**2) then
             f = fval(j)
             constr = conmat(:, j)
             cstrv = cval(j)
@@ -582,7 +582,7 @@ do tr = 1, maxtr
         distsq(1:n) = [(sum((x - (sim(:, n + 1) + sim(:, j)))**2), j=1, n)]  ! Implied do-loop
         !!MATLAB: distsq(1:n) = sum((x - (sim(:,1:n) + sim(:, n+1)))**2, 1)  % Implicit expansion
         j = int(minloc(distsq, dim=1), kind(j))
-        if (distsq(j) <= (1.0E-4_RP * rhoend)**2) then
+        if (distsq(j) <= (1.0E-3_RP * rhoend)**2) then
             f = fval(j)
             constr = conmat(:, j)
             cstrv = cval(j)
