@@ -86,7 +86,7 @@ jobs:
           submodules: recursive
       - name: Set norma to the last commit to prepare for profiling
         if: ${{ matrix.competitor == 'norma' }}
-        run: git checkout HEAD^ && cd .development && bash ./archnorma && cd ../ && git checkout - && git status && git -C .development status 
+        run: git checkout HEAD^ && cd .development && bash ./archnorma && cd ../ && git checkout - && git status && git -C .development status
 
 
       - name: Clone GitHub Actions Scripts
@@ -129,7 +129,16 @@ jobs:
 
       - name: Revise linalg.f90 to use the intrinsic matmul and dot_product instead of matprod and inprod
         run: |
+          # Revise linalg.f90 for PRIMA.
+          echo "===> Revise linalg.f90 for PRIMA. <==="
           cd fortran/common && bash ./get_intrinsic_linalg && mv intrinsic_linalg.f90 linalg.f90 && cat linalg.f90
+          # When the competitor is norma or archiva, we need to revise linalg.f90 in the competitor's source code as well.
+          # The do not have the get_intrinsic_linalg script, so we need to copy the linalg.f90 from PRIMA to them.
+          if [[ "${{ matrix.competitor }}" == "norma" || "${{ matrix.competitor }}" == "archiva" ]] ; then
+              echo "===> Revise linalg.f90 for ${{ matrix.competitor }}. <==="
+              cp fortran/common/get_intrinsic_linalg .development/${{ matrix.competitor }}/fortran/common/
+              cd .development/${{ matrix.competitor }}/fortran/common && bash ./get_intrinsic_linalg && mv intrinsic_linalg.f90 linalg.f90 && cat linalg.f90
+          fi
 
       - name: Link system libgcc to MATLAB if needed
         if: startsWith(matrix.os, 'ubuntu')
