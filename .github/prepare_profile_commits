@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Run from the workflow checkout so that we can profile commits predating this script.
+set -euo pipefail
+
+if [[ -n ${PRIMA_COMMIT:-} ]]; then
+    prima=$(git rev-parse --verify --end-of-options "${PRIMA_COMMIT}^{commit}")
+    git checkout --detach "$prima"
+    # Update the submodules initialized by actions/checkout, including PRIMA's archiva.
+    git submodule update --recursive
+fi
+echo "PRIMA commit: $(git rev-parse HEAD)"
+
+if [[ $COMPETITOR != norma ]]; then
+    exit 0
+fi
+
+# Resolve the parent only after checking out the selected PRIMA commit.
+norma=$(git rev-parse --verify --end-of-options "${NORMA_COMMIT:-HEAD^}^{commit}")
+echo "norma commit: $norma"
+
+# archnorma cleans its source tree and updates archiva. Run it on a separate copy
+# of the competitor's sources and bring back only the generated norma.
+work_dir=$(mktemp -d)
+trap 'rm -rf "$work_dir"' EXIT
+git archive "$norma" | tar -x -C "$work_dir"
+# Git archives omit submodule contents, so supply archnorma from the selected PRIMA checkout.
+mkdir -p "$work_dir/.development/norma"
+cp .development/archnorma "$work_dir/.development/"
+bash -e "$work_dir/.development/archnorma"
+rsync -a --delete "$work_dir/.development/norma/" .development/norma/
+
+git status
+git -C .development status

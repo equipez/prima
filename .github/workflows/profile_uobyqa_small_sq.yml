@@ -72,7 +72,7 @@ jobs:
           PRIMA_COMMIT: ${{ inputs.prima-commit }}
           NORMA_COMMIT: ${{ inputs.norma-commit }}
           COMPETITOR: ${{ matrix.competitor }}
-        run: bash .github/prepare_profile.sh
+        run: bash .github/prepare_profile_commits
 
       - name: Clone GitHub Actions Scripts
         uses: actions/checkout@v6.0.2
