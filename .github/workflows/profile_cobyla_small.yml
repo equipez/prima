@@ -10,12 +10,19 @@ on:
   # Trigger the workflow manually
   workflow_dispatch:
     inputs:
-      git-ref:
-        description: Git Ref (Optional)
+      prima-commit:
+        description: PRIMA commit (defaults to the latest commit on the selected branch)
+        type: string
+        required: false
+      norma-commit:
+        description: norma commit (defaults to the parent of the PRIMA commit)
+        type: string
         required: false
 
-# Show the git ref in the workflow name if it is invoked manually.
-run-name: ${{ github.event_name == 'workflow_dispatch' && format('Manual run {0}', inputs.git-ref) || '' }}
+run-name: >-
+  ${{ github.event_name == 'workflow_dispatch' &&
+      format('Manual run (PRIMA {0}, norma {1})',
+             inputs.prima-commit || github.sha, inputs.norma-commit || 'parent of PRIMA') || '' }}
 
 
 jobs:
@@ -59,25 +66,20 @@ jobs:
           docker-images: true
           swap-storage: false  # Important, or the runner may be shut down due to memory starvation.
 
-      - name: Clone Repository (Latest)
+      - name: Check out the repository
         uses: actions/checkout@v6.0.2
-        if: github.event.inputs.git-ref == ''
         with:
-          fetch-depth: 2  # checkout fetches only one commit by default. Set it to two for the `norma` test
+          # Fetch history for custom commits. Otherwise only HEAD and its parent are needed.
+          fetch-depth: ${{ (inputs.prima-commit || inputs.norma-commit) && '0' || '2' }}
           ssh-key: ${{ secrets.SSH_PRIVATE_KEY_ACT }} # This forces checkout to use SSH, not HTTPS
           submodules: recursive
-      - name: Clone Repository (Custom Ref)
-        uses: actions/checkout@v6.0.2
-        if: github.event.inputs.git-ref != ''
-        with:
-          fetch-depth: 2  # checkout fetches only one commit by default. Set it to two for the `norma` test
-          ref: ${{ github.event.inputs.git-ref }}
-          ssh-key: ${{ secrets.SSH_PRIVATE_KEY_ACT }} # This forces checkout to use SSH, not HTTPS
-          submodules: recursive
-      - name: Set norma to the last commit to prepare for profiling
-        if: ${{ matrix.competitor == 'norma' }}
-        run: git checkout HEAD^ && cd .development && bash ./archnorma && cd ../ && git checkout - && git status && git -C .development status 
 
+      - name: Select PRIMA and prepare the competitor
+        env:
+          PRIMA_COMMIT: ${{ inputs.prima-commit }}
+          NORMA_COMMIT: ${{ inputs.norma-commit }}
+          COMPETITOR: ${{ matrix.competitor }}
+        run: bash .github/prepare_profile.sh
 
       - name: Clone GitHub Actions Scripts
         uses: actions/checkout@v6.0.2
@@ -162,17 +164,24 @@ jobs:
           echo "latest gcc version string in MATLAB libgcc is:"
           readelf -V ${matlab_libgcc} | grep -oiE 'GCC_([0-9]+)(.[0-9]+){0,2}' | sort -V | tail -1
 
-      - name: Revise get_mex_libgcc and compiled.m to print necessary information
+      - name: Revise the libgcc helper and compile.m to print necessary information
         shell: bash
         run: |
           cd matlab/setup_tools || exit 42
-          $SEDI 's|\(.*lddOut.*\);|\1|' get_mex_libgcc.m
-          $SEDI 's|\(.*Path.*\);|\1|' get_mex_libgcc.m
-          $SEDI 's|\(.*String.*\);|\1|' get_mex_libgcc.m
-          $SEDI 's|\(.*Version.*\);|\1|' get_mex_libgcc.m
-          cat get_mex_libgcc.m
+          if [[ -f get_mex_libgcc.m ]]; then
+              libgcc_func=get_mex_libgcc
+          elif [[ -f getMexLibgcc.m ]]; then
+              libgcc_func=getMexLibgcc
+          else
+              exit 0
+          fi
+          $SEDI 's|\(.*lddOut.*\);|\1|' "${libgcc_func}.m"
+          $SEDI 's|\(.*Path.*\);|\1|' "${libgcc_func}.m"
+          $SEDI 's|\(.*String.*\);|\1|' "${libgcc_func}.m"
+          $SEDI 's|\(.*Version.*\);|\1|' "${libgcc_func}.m"
+          cat "${libgcc_func}.m"
           $SEDI 's|\(common_mex_options\s*=\s*.*$\)$|\1\ncommon_mex_options{:}|' compile.m
-          $SEDI 's|\(.*\s*=\s*get_mex_libgcc().gccVersion.*\)|\1\nget_mex_libgcc() |' compile.m
+          $SEDI "s|\(.*\s*=\s*${libgcc_func}().gccVersion.*\)|\1\n${libgcc_func}() |" compile.m
           $SEDI 's|\(.*_version\s*=\s*.*\);|\1 |' compile.m
           $SEDI 's|\(compiler_options\s*=\s*.*\);|\1 |' compile.m
           $SEDI "s|\(if\s*~support_internal_procedures\)|verLessThan('matlab', '25.1'), verLessThan('matlab', '25.2'), compiler_manufacturer,  compiler_options, support_internal_procedures\n\1|" compile.m

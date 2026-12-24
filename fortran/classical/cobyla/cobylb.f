@@ -20,7 +20,7 @@
       subroutine cobylb(calcfc, iprint, maxfun, rhobeg, rhoend, constr,
      &     x, cstrv, f, info, nfvals, xhist, fhist, chist, conhist)
 
-      use, non_intrinsic :: consts_mod, only : RP, IK
+      use, non_intrinsic :: consts_mod, only : RP, IK, ZERO
       use, non_intrinsic :: evaluate_mod, only : evaluate
       use, non_intrinsic :: history_mod, only : savehist, rangehist
       use, non_intrinsic :: pintrf_mod, only : OBJCON
