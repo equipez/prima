@@ -131,13 +131,18 @@ jobs:
         run: |
           # Revise linalg.f90 for PRIMA.
           echo "===> Revise linalg.f90 for PRIMA. <==="
-          cd fortran/common && bash ./get_intrinsic_linalg && mv intrinsic_linalg.f90 linalg.f90 && cat linalg.f90
+          cd fortran/common && bash ./get_intrinsic_linalg && mv intrinsic_linalg.f90 linalg.f90 && cat linalg.f90 && cd -
           # When the competitor is norma or archiva, we need to revise linalg.f90 in the competitor's source code as well.
           # The do not have the get_intrinsic_linalg script, so we need to copy the linalg.f90 from PRIMA to them.
-          if [[ "${{ matrix.competitor }}" == "norma" || "${{ matrix.competitor }}" == "archiva" ]] ; then
+          if [[ "${{ matrix.competitor }}" == "norma" ]] ; then
               echo "===> Revise linalg.f90 for ${{ matrix.competitor }}. <==="
-              cp fortran/common/get_intrinsic_linalg .development/${{ matrix.competitor }}/fortran/common/
-              cd .development/${{ matrix.competitor }}/fortran/common && bash ./get_intrinsic_linalg && mv intrinsic_linalg.f90 linalg.f90 && cat linalg.f90
+              cp fortran/common/get_intrinsic_linalg .development/norma/fortran/common/
+              cd .development/norma/fortran/common && bash ./get_intrinsic_linalg && mv intrinsic_linalg.f90 linalg.f90 && cat linalg.f90 && cd -
+          fi
+          if [[ "${{ matrix.competitor }}" == "archiva" ]] ; then
+              echo "===> Revise linalg.f90 for ${{ matrix.competitor }}. <==="
+              cp fortran/common/get_intrinsic_linalg .development/archiva/dev_arch/fortran/common/
+              cd .development/archiva/dev_arch/fortran/common && bash ./get_intrinsic_linalg && mv intrinsic_linalg.f90 linalg.f90 && cat linalg.f90 && cd -
           fi
 
       - name: Link system libgcc to MATLAB if needed
