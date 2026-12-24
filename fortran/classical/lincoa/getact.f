@@ -33,7 +33,8 @@ C     Set some constants and a temporary VLAM.
 C
       ONE=1.0D0
       !TINYNUM=1.0D-60
-      TINYNUM=real(tiny(0.0), RP)
+      !TINYNUM=real(tiny(0.0), RP)
+      TINYNUM=max(REALMIN, real(1.0D-60, RP))
       ZERO=0.0D0
       TDEL=0.2D0*SNORM
       DDSAV=ZERO

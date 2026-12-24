@@ -40,7 +40,9 @@ C
       HALF=0.5D0
       ONE=1.0D0
       !TINY=1.0D-60
-      TINYNUM=real(tiny(0.0), RP)
+      !TINYNUM=real(tiny(0.0), RP)
+      TINYNUM=max(REALMIN, real(1.0D-60, RP))
+      ZERO=0.0D0
       ZERO=0.0D0
       CTEST=0.01D0
       SNSQ=SNORM*SNORM

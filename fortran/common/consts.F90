@@ -8,7 +8,7 @@ module consts_mod
 !
 ! Started: July 2020
 !
-! Last Modified: Mon 16 Feb 2026 03:39:56 PM CET
+! Last Modified: Thu 24 Dec 2026 09:07:51 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 !--------------------------------------------------------------------------------------------------!
@@ -154,7 +154,7 @@ real(RP), parameter :: REALMAX = huge(ZERO)
 integer, parameter :: MAXPOW10 = range(ZERO)
 integer, parameter :: HALF_MAXPOW10 = floor(real(MAXPOW10) / 2.0)
 
-! TINYCV is used in LINCOA. Powell set TINYCV = 1.0D-60. What about setting TINYCV = REALMIN?
+! TINYCV is used in LINCOA only. Powell set TINYCV = 1.0D-60. What about setting TINYCV = REALMIN?
 ! N.B.: The `if` is a workaround for the following issues with LLVM flang 19.0.0 and nvfortran 24.3.0:
 ! https://fortran-lang.discourse.group/t/flang-new-19-0-warning-overflow-on-power-with-integer-exponent/7801
 ! https://forums.developer.nvidia.com/t/bug-of-nvfortran-24-3-0-fort1-terminated-by-signal-11/289026
