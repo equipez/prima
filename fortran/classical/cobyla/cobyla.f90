@@ -75,10 +75,16 @@ real(RP), intent(in), optional :: xu(:)  ! XU(N)
 integer(IK), intent(out), optional :: info
 integer(IK), intent(out), optional :: nf
 real(RP), intent(out), optional :: nlconstr(:)
-real(RP), intent(out), allocatable, optional :: chist(:)
-real(RP), intent(out), allocatable, optional :: nlchist(:, :)
-real(RP), intent(out), allocatable, optional :: fhist(:)
-real(RP), intent(out), allocatable, optional :: xhist(:, :)
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! LLVM flang 23.1.9 with -fsafe-trampoline fails to compile CALCFC_INTERNAL with INTENT(OUT)
+! allocatable arguments in its host. See https://github.com/llvm/llvm-project/issues/255993.
+real(RP), intent(inout), allocatable, optional :: chist(:)
+real(RP), intent(inout), allocatable, optional :: nlchist(:, :)
+real(RP), intent(inout), allocatable, optional :: fhist(:)
+real(RP), intent(inout), allocatable, optional :: xhist(:, :)
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
 real(RP), intent(out), optional :: cstrv
 
 ! Local variables
@@ -122,6 +128,22 @@ real(RP), allocatable :: xhist_loc(:, :)
 real(RP), allocatable :: xl_loc(:)  ! XL_LOC(N)
 real(RP), allocatable :: xu_loc(:)  ! XU_LOC(N)
 
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Preserve the deallocation on entry that INTENT(OUT) would perform, even on early return.
+if (present(chist)) then
+    if (allocated(chist)) deallocate (chist)
+end if
+if (present(nlchist)) then
+    if (allocated(nlchist)) deallocate (nlchist)
+end if
+if (present(fhist)) then
+    if (allocated(fhist)) deallocate (fhist)
+end if
+if (present(xhist)) then
+    if (allocated(xhist)) deallocate (xhist)
+end if
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 ! Sizes
 if (present(bineq)) then
