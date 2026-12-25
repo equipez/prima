@@ -1,0 +1,7 @@
+0. Release prima on PyPI
+
+1. Move pyprima to python/
+
+2. SciPy:
+
+- Correct the documentation about RHO_j

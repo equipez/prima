@@ -1,3 +1,8 @@
+-- boundmax in preprima is not used.
+Clip the variables to make sure they are within bounds, e.g., when they are fixed by bounds.
+
+-- evalobj.m line 24--28, if numel(f) = 0, then print a warning and set f to NaN.
+
 0. Refactor the definition of extra_linker_options in compile.m, in a way similar to the definition
    of extra_compiler_options.
 
@@ -21,3 +26,53 @@ increases the trust-region radius, leading to a very different iterate compared 
 version.
 
 4. The infos (exitflags) should be returned from a function, not to hard code them.
+
+5. Support an option called "compiler" in setup.m, which allows the user to specify the compiler to
+   be used for compiling the MEX files.
+
+   Supported compilers are:
+
+   Linux: official, flang
+   macOS: official, gfortran, flang
+   Windows: official, flang
+
+   Here, flang refers to the LLVM Fortran compiler, which is available on all platforms.
+   If the user specifies "official" as the compiler (default), it means to use one of the officially
+   supported compilers for the platform, and the behavior of setup.m should be the same as before.
+   Otherwise, setup.m should use the corresponding compiler.
+
+   In the future, we may add lfortran (https://lfortran.org/) when it becomes mature.
+
+6. Support IEEE half precision (RP = HP, PREMA_PRECISION = 16) and bfloat16 (RP = BF16,
+   PRIMA_PRECISION = 24, the average between 16 and 32). They are available if the compiler
+   supports them. In particular, nagfor supports HP, and LLVM flang supports both.
+
+   After doing that, matlab/make_all_precisions.m should be adapted, and matlab/tests/verify.m
+   should be adapted to test all precisions available. matlab/tests/profile.m should also be adapted
+   to accommodate the new precisions.
+
+   Update GitHub Actions after the above changes:
+
+   compile_mex: add compiler to the matrix, which contains [gfortran, flang, ifx]
+
+   test_matlab: add compiler to the matrix, which contains [gfortran, flang, ifx]
+
+   test_matlab_linux: add compiler to the matrix, which contains [gfortran, flang]
+
+   test_matlab_macos: add compiler to the matrix, which contains [gfortran, flang]
+
+   test_matlab_windows: add compiler to the matrix, which contains [ifx, gfortran, flang]
+
+   verify: add compiler to the matrix, which contains [gfortran, flang]
+
+   profile_*_sq: add compiler to the matrix, which contains [gfortran, flang]
+
+   profile_*_f16: profile PRIMA against competitors (norma, archiva, classical) using HP and BF16.
+
+   profile_single: change name to profile_against_single, and add compiler to the matrix, which contains [gfortran, flang]
+
+   profile_quadruple: change name to profile_against_quadruple, and add compiler to the matrix, which contains [gfortran, flang]
+
+   profile_against_half: profile PRIMA against HP
+
+   profile_against_bfloat16: profile PRIMA against BF16

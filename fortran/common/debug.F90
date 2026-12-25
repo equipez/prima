@@ -8,7 +8,7 @@ module debug_mod
 !
 ! Started: July 2020.
 !
-! Last Modified: Tue 09 Sep 2025 11:53:28 PM CST
+! Last Modified: Fri 25 Dec 2026 11:23:27 AM CST
 !--------------------------------------------------------------------------------------------------!
 implicit none
 private
@@ -90,8 +90,8 @@ end subroutine wassert
 
 subroutine errstop(srname, msg, code)
 !--------------------------------------------------------------------------------------------------!
-! This subroutine prints 'ERROR: '//STRIP(SRNAME)//': '//STRIP(MSG)//'.' to STDERR, then stop.
-! It also calls BACKTR to print the backtrace.
+! This subroutine prints 'ERROR: '//STRIP(SRNAME)//': '//STRIP(MSG)//'.' to STDERR and then
+! terminates the program with ERROR STOP.
 !--------------------------------------------------------------------------------------------------!
 use, non_intrinsic :: consts_mod, only : STDERR
 implicit none
@@ -99,9 +99,18 @@ character(len=*), intent(in) :: srname
 character(len=*), intent(in) :: msg
 integer, intent(in), optional :: code
 
-! `backtr` prints a backtrace. With gfortran 12, even without calling `backtrace`, a backtrace is
-! printed when the program is stopped by an error stop.
+! With a Fortran main program, ERROR STOP prints an automatic backtrace by default starting with
+! gfortran 6.1 and LLVM flang 24. Let the runtime handle it to avoid a second trace.
+! N.B.:
+! 1. With either compiler, compiling the file containing the main program with -fno-backtrace will
+! disable the automatic trace.
+! 2. The automatic trace can also be enabled or disabled by setting the environment variable
+! GFORTRAN_ERROR_BACKTRACE (gfortran) or FLANG_ERROR_BACKTRACE (flang) to 1 or 0. If set, the
+! environment variable takes precedence over the compiler options -fbacktrace or -fno-backtrace.
+! 3. With a C main program, gfortran may need GFORTRAN_ERROR_BACKTRACE=1 to print the automatic trace.
+#if !((defined __GFORTRAN__ && __GNUC__ >= 6) || (defined __flang__ && __flang_major__ >= 24))
 call backtr()
+#endif
 
 write (STDERR, '(/A/)') 'ERROR: '//trim(adjustl(srname))//': '//trim(adjustl(msg))//'.'
 if (present(code)) then
@@ -133,14 +142,17 @@ subroutine backtr()
 ! case, we must either use the `-fall-intrinsics` option of `gfortran`, or set PRIMA_DEBUGGING to 0
 ! in ppf.h. This is also why in this subroutine we do not use the constant DEBUGGING defined in the
 ! consts_mod module but use the macro PRIMA_DEBUGGING in ppf.h.
-! 3. As of gfortran 12.1.0, even without calling `backtrace`, a backtrace is printed when the
-! program is stopped by an error stop. Therefore, in `errstop`, we do not call `backtr` if the
-! compiler is gfortran. However, we cannot remove `backtrace` in `backtr`, because `backtr` is
-! also invoked in `wassert`, where `backtrace` is still needed as error stop is not involved.
+! 3. With gfortran 6+ and LLVM flang 24+, even without calling `backtrace`, an automatic backtrace
+! is printed by default when the program is stopped by ERROR STOP (although it can be disabled by
+! compiling the main program with -fno-backtrace or by setting the environment variable
+! GFORTRAN_ERROR_BACKTRACE=0 for gfortran or FLANG_ERROR_BACKTRACE=0 for flang). Therefore, in
+! `errstop`, we do not call `backtr` if the compiler is gfortran 6+ or flang 24+. However, we
+! cannot remove `backtrace` in `backtr`, because `backtr` is also invoked in `wassert`, where
+! `backtrace` is still needed as ERROR STOP is not involved. See the comments in `errstop`.
 !--------------------------------------------------------------------------------------------------!
 #if PRIMA_DEBUGGING == 1
 
-#if defined __GFORTRAN__
+#if defined __GFORTRAN__ || defined __flang__
 implicit none
 call backtrace  ! gfortran: if `-std=f20xy` is imposed, then `-fall-intrinsics` is needed.
 #elif defined __INTEL_COMPILER

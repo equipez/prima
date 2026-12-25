@@ -11,7 +11,7 @@ module debug_mod
 !
 ! Started in July 2020
 !
-! Last Modified: Thursday, April 04, 2024 PM10:59:38
+! Last Modified: Fri 25 Dec 2026 11:53:24 AM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -107,8 +107,8 @@ end subroutine wassert
 
 subroutine errstop(srname, msg, code)
 !--------------------------------------------------------------------------------------------------!
-! This subroutine prints 'ERROR: '//STRIP(SRNAME)//': '//STRIP(MSG)//'.', then stop.
-! It also calls BACKTR to print the backtrace.
+! This subroutine prints 'ERROR: '//STRIP(SRNAME)//': '//STRIP(MSG)//'.' and then returns control
+! to MATLAB. It also calls BACKTR to print the backtrace.
 !--------------------------------------------------------------------------------------------------!
 implicit none
 character(len=*), intent(in) :: srname
@@ -119,7 +119,11 @@ character(len=128) :: code_str
 character(len=:), allocatable :: eid
 character(len=:), allocatable :: emsg
 
-call backtr()
+! N.B.: The following call to BACKTR is unconditional, differing from the standalone Fortran version
+! of ERRSTOP (see fortran/common/debug.F90). This is because that version executes ERROR STOP, which
+! prints an automatic backtrace by default with gfortran 6+ and flang 24+, whereas this one calls
+! mexErrMsgIdAndTxt to report the error and return control to MATLAB without an automatic backtrace.
+call backtr()  ! BACKTR does nothing outside debug mode.
 eid = 'FMXAPI:'//trim(adjustl(srname))
 if (present(code)) then
     write (code_str, '(I0)') code
@@ -148,7 +152,7 @@ subroutine backtr
 !--------------------------------------------------------------------------------------------------!
 #if PRIMA_DEBUGGING == 1
 
-#if defined __GFORTRAN__
+#if defined __GFORTRAN__ || defined __flang__
 implicit none
 call backtrace
 #elif defined __INTEL_COMPILER

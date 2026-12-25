@@ -99,8 +99,8 @@
 
 /******************************************************************************/
 /* Which real kind to use?
- * 0 = default REAL (SINGLE PRECISION), 16 = REAL*2, 32 = REAL*4, 64 = REAL*8,
- * 128 = REAL*16.
+ * 0 = default REAL (SINGLE PRECISION), 16 = REAL16 (half), 32 = REAL32 (single),
+ * 64 = REAL64 (double), 128 = REAL128 (quadruple).
  * Make sure that your compiler supports the selected kind.  Note the following:
  * 1. The default REAL (i.e., 0) is the single-precision REAL.
  * 2. Fortran standards guarantee that 0, 32, and 64 are supported, but not 128.
@@ -111,7 +111,7 @@
 #endif
 
 /* Is half precision available on this platform (compiler, hardware ...)? */
-/* Set PRIMA_HP_AVAILABLE to 1 and PRIMA_REAL_PRECISION to 16 if REAL*2 is
+/* Set PRIMA_HP_AVAILABLE to 1 and PRIMA_REAL_PRECISION to 16 if REAL16 is
  * available and you REALLY intend to use it. DO NOT DO IT IF NOT SURE. */
 #if !defined PRIMA_HP_AVAILABLE
 #if (defined __NAG_COMPILER_BUILD && __NAG_COMPILER_BUILD > 7200)
@@ -129,13 +129,13 @@
 
 /* Is quad precision available on this platform (compiler, hardware ...)? */
 /* Note:
- * 1. Not all platforms support REAL*16.
- * 2. It is not guaranteed that REAL*16 has a wider range than REAL*8. For
- *    example, REAL*16 of nagfor 7.0 has a range of 291, while REAL*8
+ * 1. Not all platforms support REAL128.
+ * 2. It is not guaranteed that REAL128 has a wider range than REAL64. For
+ *    example, REAL128 of nagfor 7.0 has a range of 291, while REAL64
  *    has a range of 307.
- * 3. It is rarely a good idea to use REAL*16 as the working precision,
+ * 3. It is rarely a good idea to use REAL128 as the working precision,
  *    which is probably inefficient and unnecessary.
- * 4. Set PRIMA_QP_AVAILABLE to 1 and PRIMA_REAL_PRECISION to 128 if REAL*16
+ * 4. Set PRIMA_QP_AVAILABLE to 1 and PRIMA_REAL_PRECISION to 128 if REAL128
  *    is available and you REALLY intend to use it. DO NOT DO IT IF NOT SURE. */
 #if !defined PRIMA_QP_AVAILABLE
 #if defined __GFORTRAN__ || defined __INTEL_COMPILER || defined __NAG_COMPILER_BUILD
