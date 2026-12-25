@@ -17,7 +17,7 @@ module cobylb_mod
 !
 ! Started: July 2021
 !
-! Last Modified: Thu 24 Dec 2026 12:03:21 AM CST
+! Last Modified: Fri 25 Dec 2026 04:52:45 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -655,7 +655,7 @@ end do  ! End of DO TR = 1, MAXTR. The iterative procedure ends.
 ! Return from the calculation, after trying the last trust-region step if it has not been tried yet.
 ! Ensure that D has not been updated after SHORTD == TRUE occurred, or the code below is incorrect.
 x = sim(:, n + 1) + d
-if (info == SMALL_TR_RADIUS .and. shortd .and. norm(x - sim(:, n + 1)) > 1.0E-3_RP * rhoend .and. nf < maxfun) then
+if (info == SMALL_TR_RADIUS .and. shortd .and. norm(x - sim(:, n + 1)) > TENTH * rhoend .and. nf < maxfun) then
     constr(1:m_lcon) = moderatec(matprod(x, amat) - bvec)  ! Linear constraints
     call evaluate(calcfc, x, f, constr(m_lcon + 1:m))  ! Nonlinear constraints
     ! Note that EVALUATE moderates the nonlinear constraint values. Thus we also moderate the linear
