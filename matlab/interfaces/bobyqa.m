@@ -342,6 +342,7 @@ else % The problem turns out 'normal' during preprima
     fsolver = str2func(get_mexname(solver, precision, debug_flag, variant, mexdir));
     try
         setenv('GFORTRAN_ERROR_BACKTRACE', '1');  % Enable Fortran backtrace if the compiler is gfortran
+        setenv('FLANG_ERROR_BACKTRACE', '1');  % Enable Fortran backtrace if the compiler is LLVM flang
         [x, fx, exitflag, nf, xhist, fhist] = ...
             fsolver(fun, x0, lb, ub, rhobeg, rhoend, eta1, eta2, gamma1, gamma2, ftarget, ...
             maxfun, npt, iprint, maxhist, double(output_xhist));

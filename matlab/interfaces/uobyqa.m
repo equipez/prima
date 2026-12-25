@@ -290,6 +290,7 @@ else
     % however, public errors can occur due to, e.g., evalobj; error handling needed.
     try
         setenv('GFORTRAN_ERROR_BACKTRACE', '1');  % Enable Fortran backtrace if the compiler is gfortran
+        setenv('FLANG_ERROR_BACKTRACE', '1');  % Enable Fortran backtrace if the compiler is LLVM flang
         [x, fx, exitflag, nf, xhist, fhist] = ...
             fsolver(fun, x0, rhobeg, rhoend, eta1, eta2, gamma1, gamma2, ftarget, maxfun, ...
             iprint, maxhist, double(output_xhist));
