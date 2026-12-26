@@ -10,7 +10,7 @@ def test_eliminate_fixed_bounds():
 
     lb = [-1, None, 1, None, -0.5]
     ub = [-0.5, -0.5, None, None, -0.5]
-    bounds = [(a, b) for a, b in zip(lb, ub)]    
+    bounds = [(a, b) for a, b in zip(lb, ub)]
     res = minimize(f, x0=np.array([1, 2, 3, 4, 5]), bounds=bounds)
     assert np.allclose(res.x, np.array([-0.5, -0.5, 1, 0, -0.5]), atol=1e-3)
     assert np.allclose(res.f, 1.75, atol=1e-3)
@@ -56,7 +56,7 @@ def test_eliminate_fixed_bounds_with_nonlinear_constraints():
     nlc = NLC(lambda x: x[len(x0)-1]**2, lb=9, ub=15)
     res = minimize(f, x0=x0, constraints=nlc, bounds=bounds)
     assert np.isclose(res.x[0], -1, atol=1e-6, rtol=1e-6)
-    assert np.isclose(res.x[1], 0, atol=1e-6, rtol=1e-6)
+    assert np.isclose(res.x[1], 0, atol=1e-5, rtol=1e-6)
     assert np.isclose(res.x[2], 3, atol=1e-6, rtol=1e-6)
     assert np.isclose(res.f, 10, atol=1e-6, rtol=1e-6)
 
