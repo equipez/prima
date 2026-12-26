@@ -1018,7 +1018,7 @@ case 'lincoa'
         'TARGUS', ...
         }];
     % For the following problems, the classical lincoa encounters SEGFAULT.
-    blacklist = [blacklist, {'3PK', 'BLOWEYC', 'DEGENLPB', 'DIAGIQB', 'DUALC2', 'EXTRASIM', 'GOFFIN', 'GOULDQP1', 'HONG', 'HS36', 'HS4', 'HS41', 'HS44', 'HS44NEW', 'HS55', 'LSNNODOC', 'MAKELA4', 'MAXLIKA', 'OET1', 'PALMER3', 'PALMER7A', 'PENTAGON', 'PORTSNQP', 'QPCBOEI2', 'QPNBOEI2', ' S277-280', 'SIMPLLPA', 'SIMPLLPB', 'SIPOW3', 'SIPOW4', 'STANCMIN', 'TFI2', 'ZECEVIC2'}];
+    blacklist = [blacklist, {'3PK', 'BLOWEYC', 'DEGENLPB', 'DIAGIQB', 'DUALC2', 'EXTRASIM', 'GOFFIN', 'GOULDQP1', 'HONG', 'HS36', 'HS4', 'HS41', 'HS44', 'HS44NEW', 'HS55', 'LSNNODOC', 'MAKELA4', 'MAXLIKA', 'OET1', 'PALMER3', 'PALMER7A', 'PENTAGON', 'PORTSNQP', 'QPCBOEI2', 'QPNBOEI2', 'S277-280', 'SIMPLLPA', 'SIMPLLPB', 'SIPOW3', 'SIPOW4', 'STANCMIN', 'TFI2', 'ZECEVIC2'}];
 case 'cobyla'
     % The following problems were observed to take excessive time during tests GitHub Actions and
     % make the tests run overtime. Some of them may not be very time-consuming during a "plain"
