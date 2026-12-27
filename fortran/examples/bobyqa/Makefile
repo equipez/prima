@@ -48,6 +48,18 @@ EXAMPLE_SRC := $(SOLVER)_example_$(EXAMPLE_NUM).f90
 # Include the common Makefile defining the compilers and their options.
 include ../Makefile.common
 
+# Skip vtest with nvfortran up to and including major version 26.
+ifneq ($(filter vtest,$(MAKECMDGOALS)),)
+SKIPPED_VERSION := $(shell $(VFORT) --version 2>&1 | \
+    awk '$$1 == "nvfortran" && $$2 ~ /^[0-9]/ && int($$2) <= 26 {print $$2; exit}')
+ifneq ($(SKIPPED_VERSION),)
+.PHONY: vtest
+vtest:
+	@echo "Skipping vtest because nvfortran $(SKIPPED_VERSION) may miscompile the implied" \
+	    "do-loop calling XINBD in bobyqb.f90, leading to a segmentation fault. See" \
+		"\n\nhttps://forums.developer.nvidia.com/t/nvfortran-26-11-uses-the-previous-index-value-in-an-array-constructor-with-an-implied-do\n"
+endif
+endif
 
 ####################################################################################################
 # Compile the binary needed for a compiler-specific test
