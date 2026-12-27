@@ -32,7 +32,7 @@ module bobyqb_mod
 !
 ! Started: February 2022
 !
-! Last Modified: Wed 23 Dec 2026 10:30:13 PM CST
+! Last Modified: Sun 27 Dec 2026 03:53:21 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -359,10 +359,10 @@ do tr = 1, maxtr
         ! If X is close to one of the points in the interpolation set, then we do not evaluate the
         ! objective function at X, assuming it to have the value at the closest point.
         x = xinbd(xbase, xpt(:, kopt) + d, xl, xu, sl, su)  ! X = XBASE + XOPT + D without rounding.
-        distsq = [(sum((x - xinbd(xbase, xpt(:, k), xl, xu, sl, su))**2, dim=1), k=1, npt)]  ! Implied do-loop
+        distsq = [(sum((x - xinbd(xbase, xpt(:, k), xl, xu, sl, su))**2), k=1, npt)]  ! Implied do-loop
         !!MATLAB: distsq = sum((x - xinbd(xbase, xpt, xl, xu, sl, su)).^2, 1)  % Implicit expansion
         k = int(minloc(distsq, dim=1), kind(k))
-        if (distsq(k) <= (1.0E-2_RP * rhoend)**2) then
+        if (distsq(k) <= (1.0E-2_RP * rhoend)**2) then  ! Even 1.0E-1 seems to be a safe threshold.
             f = fval(k)
             evaluated = .false.
             subinfo = INFO_DFT  ! Replace the call to CHECKEXIT.
@@ -582,10 +582,10 @@ do tr = 1, maxtr
             ! If X is close to one of the points in the interpolation set, then we do not evaluate
             ! the objective function at X, assuming it to have the value at the closest point.
             x = xinbd(xbase, xpt(:, kopt) + d, xl, xu, sl, su)  ! X = XBASE + XOPT + D without rounding.
-            distsq = [(sum((x - xinbd(xbase, xpt(:, k), xl, xu, sl, su))**2, dim=1), k=1, npt)]  ! Implied do-loop
+            distsq = [(sum((x - xinbd(xbase, xpt(:, k), xl, xu, sl, su))**2), k=1, npt)]  ! Implied do-loop
             !!MATLAB: distsq = sum((x - xinbd(xbase, xpt, xl, xu, sl, su)).^2, 1)  % Implicit expansion
             k = int(minloc(distsq, dim=1), kind(k))
-            if (distsq(k) <= (1.0E-2_RP * rhoend)**2) then
+            if (distsq(k) <= (1.0E-2_RP * rhoend)**2) then  ! Even 1.0E-1 seems to be a safe threshold.
                 f = fval(k)
                 evaluated = .false.
                 subinfo = INFO_DFT  ! Replace the call to CHECKEXIT.
@@ -681,7 +681,7 @@ end do  ! End of DO TR = 1, MAXTR. The iterative procedure ends.
 ! Return from the calculation, after trying the Newton-Raphson step if it has not been tried yet.
 if (info == SMALL_TR_RADIUS .and. shortd .and. dnorm > TENTH * rhoend .and. nf < maxfun) then
     x = xinbd(xbase, xpt(:, kopt) + d, xl, xu, sl, su)  ! In precise arithmetic, X = XBASE + XOPT + D.
-    distsq = [(sum((x - xinbd(xbase, xpt(:, k), xl, xu, sl, su))**2, dim=1), k=1, npt)]  ! Implied do-loop
+    distsq = [(sum((x - xinbd(xbase, xpt(:, k), xl, xu, sl, su))**2), k=1, npt)]  ! Implied do-loop
     !!MATLAB: distsq = sum((x - xinbd(xbase, xpt, xl, xu, sl, su)).^2, 1)  % Implicit expansion
     k = int(minloc(distsq, dim=1), kind(k))
     if (distsq(k) <= (TENTH * rhoend)**2) then

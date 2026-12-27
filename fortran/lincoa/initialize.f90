@@ -49,11 +49,13 @@ use, non_intrinsic :: evaluate_mod, only : evaluate
 use, non_intrinsic :: history_mod, only : savehist
 use, non_intrinsic :: infnan_mod, only : is_nan, is_posinf, is_finite
 use, non_intrinsic :: infos_mod, only : INFO_DFT
-use, non_intrinsic :: linalg_mod, only : matprod, maximum, eye, trueloc
-use, non_intrinsic :: memory_mod, only : safealloc
+use, non_intrinsic :: linalg_mod, only : matprod, maximum, eye
 use, non_intrinsic :: message_mod, only : fmsg
 use, non_intrinsic :: pintrf_mod, only : OBJ
 use, non_intrinsic :: powalg_mod, only : setij
+
+! Solver-specific modules
+use, non_intrinsic :: constraint, only : evalconstr
 
 implicit none
 
@@ -102,11 +104,8 @@ integer(IK) :: maxxhist
 integer(IK) :: n
 integer(IK) :: npt
 integer(IK) :: subinfo
-integer(IK), allocatable :: ixl(:)
-integer(IK), allocatable :: ixu(:)
 logical :: feasible(size(xpt, 2))
 real(RP) :: constr(count(xl > -BOUNDMAX) + count(xu < BOUNDMAX) + 2 * size(beq) + size(bineq))
-real(RP) :: constr_leq(size(beq))
 real(RP) :: cstrv
 real(RP) :: f
 real(RP) :: x(size(x0))
@@ -214,17 +213,11 @@ end do
 feasible = (cval <= 0)
 
 ! Set FVAL by evaluating F. Totally parallelizable except for FMSG.
-! IXL and IXU are the indices of the nontrivial lower and upper bounds, respectively.
-call safealloc(ixl, int(count(xl > -BOUNDMAX), IK))  ! Removable in F2003.
-call safealloc(ixu, int(count(xu < BOUNDMAX), IK))   ! Removable in F2003.
-ixl = trueloc(xl > -BOUNDMAX)
-ixu = trueloc(xu < BOUNDMAX)
 do k = 1, npt
     x = xbase + xpt(:, k)
     call evaluate(calfun, x, f)
     ! Evaluate the constraints.
-    constr_leq = matprod(Aeq, x) - beq
-    constr = [xl(ixl) - x(ixl), x(ixu) - xu(ixu), -constr_leq, constr_leq, matprod(Aineq, x) - bineq]
+    constr = evalconstr(Aeq, Aineq, beq, bineq, x, xl, xu)
     cstrv = maximum([ZERO, constr])
 
     ! Print a message about the function evaluation according to IPRINT.
@@ -243,9 +236,6 @@ do k = 1, npt
         exit
     end if
 end do
-
-! Deallocate IXL and IXU as they have finished their job.
-deallocate (ixl, ixu)
 
 nf = int(count(evaluated), kind(nf))
 ! Since the starting point is supposed to be feasible, there should be at least one feasible point.

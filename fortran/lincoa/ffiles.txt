@@ -1,4 +1,5 @@
 update.f90
+constraint.f90
 initialize.f90
 getact.f90
 trustregion.f90

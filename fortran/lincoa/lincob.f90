@@ -15,7 +15,7 @@ module lincob_mod
 !
 ! Started: February 2022
 !
-! Last Modified: Mon 21 Dec 2026 03:00:02 PM CST
+! Last Modified: Sun 27 Dec 2026 03:27:01 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -80,7 +80,6 @@ use, non_intrinsic :: history_mod, only : savehist, rangehist
 use, non_intrinsic :: infnan_mod, only : is_nan, is_posinf, is_finite
 use, non_intrinsic :: infos_mod, only : INFO_DFT, MAXTR_REACHED, SMALL_TR_RADIUS, CALLBACK_TERMINATE, NAN_INF_MODEL
 use, non_intrinsic :: linalg_mod, only : matprod, maximum, eye, trueloc, linspace, norm, trueloc
-use, non_intrinsic :: memory_mod, only : safealloc
 use, non_intrinsic :: message_mod, only : fmsg, rhomsg, retmsg
 use, non_intrinsic :: pintrf_mod, only : OBJ, CALLBACK
 use, non_intrinsic :: powalg_mod, only : quadinc, omega_mul, hess_mul, updateh
@@ -90,6 +89,7 @@ use, non_intrinsic :: selectx_mod, only : savefilt, selectx, isbetter
 use, non_intrinsic :: shiftbase_mod, only : shiftbase
 
 ! Solver-specific modules
+use, non_intrinsic :: constraint, only : evalconstr
 use, non_intrinsic :: geometry_lincoa_mod, only : geostep, setdrop_tr
 use, non_intrinsic :: initialize_lincoa_mod, only : initxf, inith
 use, non_intrinsic :: trustregion_lincoa_mod, only : trstep, trrad
@@ -157,8 +157,6 @@ integer(IK) :: ngetact
 integer(IK) :: nhist
 integer(IK) :: subinfo
 integer(IK) :: tr
-integer(IK), allocatable :: ixl(:)
-integer(IK), allocatable :: ixu(:)
 logical :: accurate_mod
 logical :: adequate_geo
 logical :: bad_trstep
@@ -177,7 +175,6 @@ real(RP) :: b(size(bvec))
 real(RP) :: bmat(size(x), npt + size(x))
 real(RP) :: cfilt(maxfilt)
 real(RP) :: constr(count(xl > -BOUNDMAX) + count(xu < BOUNDMAX) + 2 * size(beq) + size(bineq))
-real(RP) :: constr_leq(size(beq))
 real(RP) :: cval(npt)
 real(RP) :: d(size(x))
 real(RP) :: delbar
@@ -245,12 +242,6 @@ end if
 ! Calculation starts !
 !====================!
 
-! IXL and IXU are the indices of the nontrivial lower and upper bounds, respectively.
-call safealloc(ixl, int(count(xl > -BOUNDMAX), IK))  ! Removable in F2003.
-call safealloc(ixu, int(count(xu < BOUNDMAX), IK))   ! Removable in F2003.
-ixl = trueloc(xl > -BOUNDMAX)
-ixu = trueloc(xu < BOUNDMAX)
-
 ! Initialize B, XBASE, XPT, FVAL, CVAL, and KOPT, together with the history, NF, IJ, and EVALUATED.
 b = bvec
 call initxf(calfun, iprint, maxfun, Aeq, Aineq, amat, beq, bineq, ctol, ftarget, rhobeg, xl, xu, &
@@ -265,14 +256,9 @@ if (present(callback_fcn)) then
     end if
 end if
 
-! Initialize X, F, CONSTR, and CSTRV according to KOPT.
-! N.B.: We must set CONSTR and CSTRV. Otherwise, if REDUCE_RHO is TRUE after the very first
-! iteration due to SHORTD, then RHOMSG will be called with CONSTR and CSTRV uninitialized.
+! Initialize X and F according to KOPT.
 x = xbase + xpt(:, kopt)
 f = fval(kopt)
-constr_leq = matprod(Aeq, x) - beq
-constr = [xl(ixl) - x(ixl), x(ixu) - xu(ixu), -constr_leq, constr_leq, matprod(Aineq, x) - bineq]
-cstrv = maximum([ZERO, constr])
 
 ! Initialize the filter, including XFILT, FFILT, CONFILT, CFILT, and NFILT.
 ! N.B.: The filter is used only when selecting which iterate to return. It does not interfere with
@@ -313,8 +299,7 @@ if (subinfo /= INFO_DFT) then
     kopt = selectx(ffilt(1:nfilt), cfilt(1:nfilt), cweight, ctol)
     x = xfilt(:, kopt)
     f = ffilt(kopt)
-    constr_leq = matprod(Aeq, x) - beq
-    constr = [xl(ixl) - x(ixl), x(ixu) - xu(ixu), -constr_leq, constr_leq, matprod(Aineq, x) - bineq]
+    constr = evalconstr(Aeq, Aineq, beq, bineq, x, xl, xu)
     cstrv = maximum([ZERO, constr])
     call retmsg(solver, info, iprint, nf, f, x, cstrv, constr)
     ! Arrange CHIST, FHIST, and XHIST so that they are in the chronological order.
@@ -446,25 +431,37 @@ do tr = 1, maxtr
             delta = rho  ! Set DELTA to RHO when it is close to or below.
         end if
     else
-        ! Calculate the next value of the objective function.
         x = xbase + (xpt(:, kopt) + d)
-        call evaluate(calfun, x, f)
-        nf = nf + 1_IK
 
         ! Evaluate the constraints, for recording/printing the progress and selecting the returned X.
-        constr_leq = matprod(Aeq, x) - beq
-        constr = [xl(ixl) - x(ixl), x(ixu) - xu(ixu), -constr_leq, constr_leq, matprod(Aineq, x) - bineq]
+        constr = evalconstr(Aeq, Aineq, beq, bineq, x, xl, xu)
         cstrv = maximum([ZERO, constr])
 
-        ! Save X, F, CSTRV into the history.
-        call savehist(nf, x, xhist, f, fhist, cstrv, chist)
-        ! Save X, F, CSTRV into the filter.
-        call savefilt(cstrv, ctol, cweight, f, x, nfilt, cfilt, ffilt, xfilt)
+        ! Calculate the next value of the objective function.
+        ! If X is close to one of the points in the interpolation set, then we do not evaluate the
+        ! objective function at X, assuming it to have the value at the closest point.
+        ! N.B.: If this happens, do NOT include X into the filter, as F is inaccurate.
+        distsq = [(sum((x - (xbase + xpt(:, k)))**2), k=1, npt)]  ! Implied do-loop
+        !!MATLAB: distsq = sum((x - (xbase + xpt))**2, 1)  % Implicit expansion
+        k = int(minloc(distsq, dim=1), kind(k))
+        if (distsq(k) <= (1.0E-2_RP * rhoend)**2) then  ! Even 1.0E-1 seems to be a safe threshold.
+            f = fval(k)
+            subinfo = INFO_DFT  ! Replace the call to CHECKEXIT.
+        else
+            ! Evaluate the objective function at X, taking care of possible Inf/NaN values.
+            call evaluate(calfun, x, f)
+            nf = nf + 1_IK
+            ! Save X, F, CSTRV into the history.
+            call savehist(nf, x, xhist, f, fhist, cstrv, chist)
+            ! Save X, F, CSTRV into the filter.
+            call savefilt(cstrv, ctol, cweight, f, x, nfilt, cfilt, ffilt, xfilt)
+            ! Check whether to exit.
+            subinfo = checkexit(maxfun, nf, cstrv, ctol, f, ftarget, x)
+        end if
+
         ! Print a message about the function evaluation according to IPRINT.
         call fmsg(solver, 'Trust region', iprint, nf, delta, f, x, cstrv, constr)
 
-        ! Check whether to exit.
-        subinfo = checkexit(maxfun, nf, cstrv, ctol, f, ftarget, x)
         if (subinfo /= INFO_DFT) then
             info = subinfo
             exit
@@ -501,7 +498,7 @@ do tr = 1, maxtr
             xosav = xpt(:, kopt)
             call updateh(knew_tr, kopt, d, xpt, idz, bmat, zmat)
             call updatexf(knew_tr, ximproved, f, xosav + d, kopt, fval, xpt)
-            cval(knew_tr) = cstrv
+            cval(knew_tr) = cstrv  ! Update CVAL, for printing the progress only.
             call updateq(idz, knew_tr, ximproved, bmat, d, moderr, xdrop, xosav, xpt, zmat, gopt, hq, pq)
 
             ! Establish the alternative model, namely the least Frobenius norm interpolant. Replace
@@ -604,25 +601,37 @@ do tr = 1, maxtr
         ! Find D so that the geometry of XPT will be improved when XPT(:, KNEW_GEO) becomes XOPT + D.
         call geostep(iact, idz, knew_geo, kopt, nact, amat, bmat, delbar, qfac, rescon, xpt, zmat, feasible, d)
 
-        ! Calculate the next value of the objective function.
         x = xbase + (xpt(:, kopt) + d)
-        call evaluate(calfun, x, f)
-        nf = nf + 1_IK
 
         ! Evaluate the constraints, for recording/printing the progress and selecting the returned X.
-        constr_leq = matprod(Aeq, x) - beq
-        constr = [xl(ixl) - x(ixl), x(ixu) - xu(ixu), -constr_leq, constr_leq, matprod(Aineq, x) - bineq]
+        constr = evalconstr(Aeq, Aineq, beq, bineq, x, xl, xu)
         cstrv = maximum([ZERO, constr])
 
-        ! Save X, F, CSTRV into the history.
-        call savehist(nf, x, xhist, f, fhist, cstrv, chist)
-        ! Save X, F, CSTRV into the filter.
-        call savefilt(cstrv, ctol, cweight, f, x, nfilt, cfilt, ffilt, xfilt)
+        ! Calculate the next value of the objective function.
+        ! If X is close to one of the points in the interpolation set, then we do not evaluate the
+        ! objective function at X, assuming it to have the value at the closest point.
+        ! N.B.: If this happens, do NOT include X into the filter, as F is inaccurate.
+        distsq = [(sum((x - (xbase + xpt(:, k)))**2), k=1, npt)]  ! Implied do-loop
+        !!MATLAB: distsq = sum((x - (xbase + xpt))**2, 1)  % Implicit expansion
+        k = int(minloc(distsq, dim=1), kind(k))
+        if (distsq(k) <= (1.0E-2_RP * rhoend)**2) then  ! Even 1.0E-1 seems to be a safe threshold.
+            f = fval(k)
+            subinfo = INFO_DFT  ! Replace the call to CHECKEXIT.
+        else
+            ! Evaluate the objective function at X, taking care of possible Inf/NaN values.
+            call evaluate(calfun, x, f)
+            nf = nf + 1_IK
+            ! Save X, F, CSTRV into the history.
+            call savehist(nf, x, xhist, f, fhist, cstrv, chist)
+            ! Save X, F, CSTRV into the filter.
+            call savefilt(cstrv, ctol, cweight, f, x, nfilt, cfilt, ffilt, xfilt)
+            ! Check whether to exit.
+            subinfo = checkexit(maxfun, nf, cstrv, ctol, f, ftarget, x)
+        end if
+
         ! Print a message about the function evaluation according to IPRINT.
         call fmsg(solver, 'Geometry', iprint, nf, delbar, f, x, cstrv, constr)
 
-        ! Check whether to exit.
-        subinfo = checkexit(maxfun, nf, cstrv, ctol, f, ftarget, x)
         if (subinfo /= INFO_DFT) then
             info = subinfo
             exit
@@ -646,7 +655,7 @@ do tr = 1, maxtr
         xosav = xpt(:, kopt)
         call updateh(knew_geo, kopt, d, xpt, idz, bmat, zmat)
         call updatexf(knew_geo, ximproved, f, xosav + d, kopt, fval, xpt)
-        cval(knew_geo) = cstrv
+        cval(knew_geo) = cstrv  ! Update CVAL, for printing the progress only.
         call updateq(idz, knew_geo, ximproved, bmat, d, moderr, xdrop, xosav, xpt, zmat, gopt, hq, pq)
 
         ! Establish the alternative model, namely the least Frobenius norm interpolant. Replace the
@@ -674,7 +683,8 @@ do tr = 1, maxtr
         delta = max(HALF * rho, redrho(rho, rhoend))
         rho = redrho(rho, rhoend)
         ! Print a message about the reduction of RHO according to IPRINT.
-        call rhomsg(solver, iprint, nf, delta, fval(kopt), rho, xbase + xpt(:, kopt), cstrv, constr)
+        constr = evalconstr(Aeq, Aineq, beq, bineq, xbase + xpt(:, kopt), xl, xu)
+        call rhomsg(solver, iprint, nf, delta, fval(kopt), rho, xbase + xpt(:, kopt), cval(kopt), constr)
         ! DNORM_REC is corresponding to the latest function evaluations with the current RHO.
         ! Update it after reducing RHO.
         dnorm_rec = REALMAX
@@ -706,15 +716,24 @@ end do  ! End of DO TR = 1, MAXTR. The iterative procedure ends.
 ! Return from the calculation, after trying the Newton-Raphson step if it has not been tried yet.
 if (info == SMALL_TR_RADIUS .and. shortd .and. dnorm > TENTH * rhoend .and. nf < maxfun) then
     x = xbase + (xpt(:, kopt) + d)
-    call evaluate(calfun, x, f)
-    nf = nf + 1_IK
-    constr_leq = matprod(Aeq, x) - beq
-    constr = [xl(ixl) - x(ixl), x(ixu) - xu(ixu), -constr_leq, constr_leq, matprod(Aineq, x) - bineq]
+    ! Evaluate the constraints, for recording/printing the progress and selecting the returned X.
+    constr = evalconstr(Aeq, Aineq, beq, bineq, x, xl, xu)
     cstrv = maximum([ZERO, constr])
-    ! Save X, F, CSTRV into the history.
-    call savehist(nf, x, xhist, f, fhist, cstrv, chist)
-    ! Save X, F, CSTRV into the filter.
-    call savefilt(cstrv, ctol, cweight, f, x, nfilt, cfilt, ffilt, xfilt)
+    distsq = [(sum((x - (xbase + xpt(:, k)))**2), k=1, npt)]  ! Implied do-loop
+    !!MATLAB: distsq = sum((x - (xbase + xpt))**2, 1)  % Implicit expansion
+    k = int(minloc(distsq, dim=1), kind(k))
+    if (distsq(k) <= (TENTH * rhoend)**2) then
+        f = fval(k)
+        subinfo = INFO_DFT  ! Replace the call to CHECKEXIT.
+    else
+        ! Evaluate the objective function at X, taking care of possible Inf/NaN values.
+        call evaluate(calfun, x, f)
+        nf = nf + 1_IK
+        ! Save X, F, CSTRV into the history.
+        call savehist(nf, x, xhist, f, fhist, cstrv, chist)
+        ! Save X, F, CSTRV into the filter.
+        call savefilt(cstrv, ctol, cweight, f, x, nfilt, cfilt, ffilt, xfilt)
+    end if
     ! Print a message about the function evaluation according to IPRINT.
     ! Zaikun 20230512: DELTA has been updated. RHO is only indicative here. TO BE IMPROVED.
     call fmsg(solver, 'Trust region', iprint, nf, rho, f, x, cstrv, constr)
@@ -724,12 +743,8 @@ end if
 kopt = selectx(ffilt(1:nfilt), cfilt(1:nfilt), cweight, ctol)
 x = xfilt(:, kopt)
 f = ffilt(kopt)
-constr_leq = matprod(Aeq, x) - beq
-constr = [xl(ixl) - x(ixl), x(ixu) - xu(ixu), -constr_leq, constr_leq, matprod(Aineq, x) - bineq]
+constr = evalconstr(Aeq, Aineq, beq, bineq, x, xl, xu)
 cstrv = maximum([ZERO, constr])
-
-! Deallocate IXL and IXU as they have finished their job.
-deallocate (ixl, ixu)
 
 ! Arrange CHIST, FHIST, and XHIST so that they are in the chronological order.
 call rangehist(nf, xhist, fhist, chist)

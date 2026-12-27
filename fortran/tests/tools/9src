@@ -40,6 +40,7 @@ FMXAPI="$DIR/$FMXAPIF90"
 MESSAGEF90="message.f90"
 MESSAGE="$DIR/common/$MESSAGEF90"
 SETLOCALE_WRAPPER="$DIR/setlocale_wrapper.f90"
+CONSTRAINT="$DIR/lincoa/constraint.f90"
 
 
 if ! basename "$DIR" | grep -q ".test\|test." || ! [[ -d "$DIR" ]] ; then
@@ -169,6 +170,12 @@ fi
 # The signature of the line is "prima_setlocale_import => wrap_setlocale"
 if [[ -f "$SETLOCALE_WRAPPER" ]]; then
     sed -i '/prima_setlocale_import => wrap_setlocale/d' "$SETLOCALE_WRAPPER"
+fi
+
+# g95 cannot handle the following line in constraint.f90. Change it to `constr = constr_eq`.
+# constr = [xl(ixl) - x(ixl), x(ixu) - xu(ixu), -constr_eq, constr_eq, matprod(Aineq, x) - bineq]
+if [[ -f "$CONSTRAINT" ]]; then
+    sed -i 's|constr\s*=\s*.*$|constr = constr_eq(1);|g' "$CONSTRAINT"
 fi
 
 exit 0

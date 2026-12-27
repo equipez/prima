@@ -37,6 +37,7 @@ add_library (primaf
   bobyqa/rescue.f90
   bobyqa/update.f90
   lincoa/update.f90
+  lincoa/constraint.f90
   lincoa/initialize.f90
   lincoa/getact.f90
   lincoa/trustregion.f90

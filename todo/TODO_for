@@ -33,3 +33,6 @@ are very small.
    between X and XBASE + XPT(:, KOPT). Change it to DNORM as in BOBYQA.
 8. Due to the reuse of closest points, we may need to update FMSG to reflect that some function
    evaluations are skipped.
+
+9. Adapt fmsg to receive `evaluated`, and adapt the message if the current function value is not
+   from an actual evaluation but from a close interpolation point.
