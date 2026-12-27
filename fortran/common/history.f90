@@ -7,7 +7,7 @@ module history_mod
 !
 ! Started: July 2020
 !
-! Last Modified: Thursday, April 04, 2024 PM10:15:40
+! Last Modified: Sun 27 Dec 2026 04:40:02 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -140,7 +140,7 @@ subroutine savehist(nf, x, xhist, f, fhist, cstrv, chist, constr, conhist)
 ! This subroutine saves X, F, CSTRV, and CONSTR into XHIST, FHIST, CHIST, and CONHIST respectively.
 !--------------------------------------------------------------------------------------------------!
 use, non_intrinsic :: consts_mod, only : RP, IK, DEBUGGING
-use, non_intrinsic :: debug_mod, only : assert, wassert
+use, non_intrinsic :: debug_mod, only : assert
 use, non_intrinsic :: infnan_mod, only : is_nan, is_finite, is_posinf
 use, non_intrinsic :: string_mod, only : num2str
 implicit none
@@ -302,12 +302,12 @@ if (DEBUGGING) then  ! Called after each function evaluation when debugging; can
     n = int(size(x), kind(n))
     if (n > 1 .and. nf > (n + 1) * (n + 2) / 2) then
         if (nhist >= 3) then
-            call wassert(.not. (all(abs(xhist(:, nhist) - xhist(:, nhist - 1)) <= 0) .and. &
+            call assert(.not. (all(abs(xhist(:, nhist) - xhist(:, nhist - 1)) <= 0) .and. &
                 & all(abs(xhist(:, nhist - 1) - xhist(:, nhist - 2)) <= 0)), &
                 & 'XHIST does not contain a repeating segment of length 1', srname)
         end if
         do i = 2, min(100_IK, nhist / 2_IK)
-            call wassert(.not. all(abs(xhist(:, nhist - i + 1:nhist) - xhist(:, nhist - 2 * i + 1:nhist - i)) <= 0), &
+            call assert(.not. all(abs(xhist(:, nhist - i + 1:nhist) - xhist(:, nhist - 2 * i + 1:nhist - i)) <= 0), &
                 & 'XHIST does not contain a repeating segment of length '//num2str(i), srname)
         end do
     end if
