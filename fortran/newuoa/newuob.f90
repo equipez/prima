@@ -8,7 +8,7 @@ module newuob_mod
 !
 ! Started: July 2020
 !
-! Last Modified: Sun 27 Dec 2026 03:51:06 PM CST
+! Last Modified: Mon 28 Dec 2026 09:35:06 AM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -302,6 +302,7 @@ do tr = 1, maxtr
         ! Calculate the next value of the objective function.
         ! If X is close to one of the points in the interpolation set, then we do not evaluate the
         ! objective function at X, assuming it to have the value at the closest point.
+        ! If this happens, RATIO will be non-positive, and hence DELTA will be reduced.
         x = xbase + (xpt(:, kopt) + d)
         distsq = [(sum((x - (xbase + xpt(:, k)))**2), k=1, npt)]  ! Implied do-loop
         !!MATLAB: distsq = sum((x - (xbase + xpt))**2, 1)  % Implicit expansion

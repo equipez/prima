@@ -17,7 +17,7 @@ module cobylb_mod
 !
 ! Started: July 2021
 !
-! Last Modified: Fri 25 Dec 2026 04:52:45 PM CST
+! Last Modified: Mon 28 Dec 2026 09:34:13 AM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -381,7 +381,9 @@ do tr = 1, maxtr
         ! Calculate the next value of the objective and constraint functions.
         ! If X is close to one of the points in the interpolation set, then we do not evaluate the
         ! objective and constraints at X, assuming them to have the values at the closest point.
-        ! N.B.: If this happens, do NOT include X into the filter, as F and CONSTR are inaccurate.
+        ! N.B.:
+        ! 1. If this happens, do NOT include X into the filter, as F and CONSTR are inaccurate.
+        ! 2. If this happens, RATIO will be non-positive, and hence DELTA will be reduced.
         x = sim(:, n + 1) + d
         distsq(n + 1) = sum((x - sim(:, n + 1))**2)
         distsq(1:n) = [(sum((x - (sim(:, n + 1) + sim(:, j)))**2), j=1, n)]  ! Implied do-loop
