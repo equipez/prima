@@ -7,7 +7,7 @@ module history_mod
 !
 ! Started: July 2020
 !
-! Last Modified: Mon 28 Dec 2026 10:40:50 AM CST
+! Last Modified: Mon 28 Dec 2026 11:42:19 AM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -159,7 +159,9 @@ real(RP), intent(inout), optional :: chist(:)
 real(RP), intent(inout), optional :: conhist(:, :)
 
 ! Local variables
+integer(IK), parameter :: MAX_CYCLE_CHECK = 100  ! Max length of segments when checking infinite cycling.
 integer(IK) :: i
+integer(IK) :: ihist(2 * MAX_CYCLE_CHECK)
 integer(IK) :: maxchist
 integer(IK) :: maxconhist
 integer(IK) :: maxfhist
@@ -294,19 +296,24 @@ if (DEBUGGING) then  ! Called after each function evaluation when debugging; can
     ! possible to revise the initialization subroutine to avoid repetition, but we choose not to,
     ! a motivation being to keep the initialization parallelizable.
     ! 2. We skip the test if N = 1, as false positive may occur (also possible when N > 1, but rare).
-    ! 3. For segments of length 1--2, we check whether it repeats three times. Due to rounding errors,
-    ! it may happen that the such a segment is repeated twice, but the solver is not in an infinite
+    ! 3. For segments of length 1--2, we check if they repeat three times. Due to rounding errors,
+    ! it may happen that such a segment is repeated twice, but the solver is not in an infinite
     ! cycle, which was observed on NEWUOA on 20240404 (length 1) and COBYLA on 20261227 (length 2).
-    ! For longer segments, we check whether it repeats twice.
-    nhist = min(nf, maxxhist)
+    ! For longer segments, we check whether they repeat twice.
+    nhist = min(nf, maxxhist, int(size(ihist), IK))
     n = int(size(x), kind(n))
-    if (n > 1 .and. nf > (n + 1) * (n + 2) / 2) then
+    if (n > 1 .and. nf > (n + 1) * (n + 2) / 2 .and. nhist >= 3) then
+        ! IHIST(I) is the column of XHIST containing the I-th most recent point.
+        ihist(1:nhist) = [(modulo(nf - i, maxxhist) + 1_IK, i = 1, nhist)]  ! Implied do-loop
+        !!MATLAB: ihist = mod(nf - (1:nhist), maxxhist) + 1
         do i = 1, min(2_IK, nhist / 3_IK)  ! Check segments of length 1--2 that repeat three times.
-            call assert(.not. all(abs(xhist(:, nhist - 2 * i + 1:nhist) - xhist(:, nhist - 3 * i + 1:nhist - i)) <= 0), &
+            call assert(.not. all(abs(xhist(:, ihist(1:2 * i)) - &
+                & xhist(:, ihist(i + 1:3 * i))) <= 0), &
                 & 'XHIST does not contain a repeating segment of length '//num2str(i), srname)
         end do
-        do i = 3, min(100_IK, nhist / 2_IK)  ! Check segments of length 3--100 that repeat twice.
-            call assert(.not. all(abs(xhist(:, nhist - i + 1:nhist) - xhist(:, nhist - 2 * i + 1:nhist - i)) <= 0), &
+        do i = 3, nhist / 2_IK  ! Check segments of length >= 3 that repeat twice.
+            call assert(.not. all(abs(xhist(:, ihist(1:i)) - &
+                & xhist(:, ihist(i + 1:2 * i))) <= 0), &
                 & 'XHIST does not contain a repeating segment of length '//num2str(i), srname)
         end do
     end if
