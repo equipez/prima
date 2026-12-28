@@ -33,7 +33,7 @@ for i in "${!COMPILER_LIST[@]}"; do
 done
 
 # Do not make ftest if flang is provided by ARM, AMD, or AOMP; rtest, dtest, or mtest should be made instead.
-if type flang &> /dev/null && ! type "${COMPILER_LIST[$i]}" | grep -iq '\/opt\/arm\|\/opt\/AMD\|aomp' ; then
+if type flang &> /dev/null && ! type flang | grep -iq '\/opt\/arm\|\/opt\/AMD\|aomp' ; then
     COMP_LIST="$COMP_LIST f"
 fi
 # Make dtest if AOCC aof is installed.
