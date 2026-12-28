@@ -7,11 +7,11 @@
 
 # AMD AOMP Flang
 MFORT := "$(shell command -v amdflang)"
-mtest: FC := $(MFORT) -std=f$(FSTD)
+mtest: FC := $(MFORT) -std=f2018 -fimplicit-none -pedantic  # As of AOMP 23.0, only -std=f2018 is supported
 
 # AMD AOCC aof
 DFORT := "$(shell find -L /opt/AMD -type f -name aof -exec test -x {} \; -print 2> /dev/null | sort -V | tail -n 1)"
-dtest: FC := $(DFORT) -std=f2018  # As of AOCC 6.0, only f2018 is supported.
+dtest: FC := $(DFORT) -std=f2018 -fimplicit-none -pedantic  # As of AOCC 6.0, only f2018 is supported.
 
 # LLVM Flang
 # Note that AOMP and AOCC also provide "flang". We define FFORT as follows to make sure the correct
@@ -22,6 +22,7 @@ FFORT := "$(shell find -L /usr/local/llvm* /usr/lib/llvm* /opt/homebrew /usr/loc
 ifeq ($(FFORT),"")  # The quotation marks are necessary
 	FFORT := "$(shell command -v flang)"
 endif
+ftest: FC := $(FFORT) -std=f2018 -fimplicit-none -pedantic  # As of LLVM 23.1, only -std=f2018 is supported
 # On Windows, we need to specify the clang_rt.
 ifeq ($(OS),Windows_NT)
 	# Architecture part of the target triple, e.g., "x86_64" or "aarch64".
@@ -32,37 +33,38 @@ ifeq ($(OS),Windows_NT)
 	ifeq ($(CLANGRT),"")
 		CLANGRT := "$(shell find "/c/Program Files/LLVM/lib" -name "clang_rt.builtins*" 2>/dev/null | sort -V | tail -n 1)"
 	endif
-	FFORT := $(FFORT) $(CLANGRT)
+    ftest: FC += $(CLANGRT)
 endif
 # On macOS, we need to link against the system libraries.
 ifeq ($(shell uname -s),Darwin)
 	SDKROOT := $(shell /usr/bin/xcrun --show-sdk-path -sdk macosx)
-	FFORT := $(FFORT) -lSystem -L$(SDKROOT)/usr/lib
+    ftest: FC += -lSystem -L$(SDKROOT)/usr/lib
 endif
-ftest: FC := $(FFORT) -std=f$(FSTD)
 
 # GNU gfortran: due to `error stop` and `backtrace`, we must either compile with no `-std` or
 # use `-std=f20xy -fall-intrinsics` with xy >= 18.
 GFORT := "$(shell command -v gfortran)"
-gtest: FC := $(GFORT) -Wall -Wextra -Wno-function-elimination -std=f$(FSTD) -fall-intrinsics
+gtest: FC := $(GFORT) -std=f$(FSTD) -Wall -Wextra -Wimplicit-interface -Wuse-without-only \
+	-Wreturn-type -pedantic -fall-intrinsics -fimplicit-none -Wno-function-elimination
 
 # Intel ifort
 IFORT := "$(shell command -v ifort)"
-itest: FC := $(IFORT) -warn all -stand f$(FS) -diag-disable=10448  # 10448: suppress the warning about deprecation of ifort.
+itest: FC := $(IFORT) -stand f$(FS) -warn all -standard-semantics \
+	-diag-disable=10448  # 10448: suppress the warning about deprecation of ifort.
 
 # NAG nagfor
 NFORT := "$(shell command -v nagfor)"
 #ntest: FC := $(NFORT) -C -f$(FSTD) -fpp  # As of nagfor 7.1, -fpp is needed on macOS and Windows, but not on Linux.
-ntest: FC := $(NFORT) -C -f$(FSTD) -fpp -nan -ieee=full  # `-nan -ieee=full` is to accommodate tests with REAL16.
+ntest: FC := $(NFORT) -C -f$(FSTD) -fpp -u -nan -ieee=full  # `-nan -ieee=full` is to accommodate tests with REAL16.
 
 # NVIDIA nvfortran
 VFORT := "$(shell command -v nvfortran)"
-vtest: FC := $(VFORT) -Wall -Wextra -Mstandard
+vtest: FC := $(VFORT) -Mstandard -Minform=inform -Mdclchk
 
 # Arm Flang
 RFORT := "$(shell command -v armflang)"
-rtest: FC := $(RFORT) -Wall -std=f$(FSTD)
+rtest: FC := $(RFORT) -std=f2018 -Wall -fimplicit-none -pedantic  # As of ATfL 23.1, only -std=f2018 is supported.
 
 # Intel ifx
 XFORT := "$(shell command -v ifx)"
-xtest: FC := $(XFORT) -warn all -stand f$(FS)
+xtest: FC := $(XFORT) -stand f$(FS) -warn all -standard-semantics

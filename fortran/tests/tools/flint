@@ -163,15 +163,16 @@ for COMP in $COMP_LIST; do
                 INFO="$(make "$COMP"test_"$TEST"_tst_c."$SOLVER" 2>&1 \
                     | grep -v "grep -v" \
                     | grep -v "binary file matches\|info, callback_fcn" \
-                    | grep -i "starts\|warning\|error\|info\|abort\|invalid\|violation\|fault\|illegal\|fail\|questionable\|remark\|attention\|Could not resolve\|not defined\|not public entity" \
-                    | grep -vi "[0-9]\s*warning\|[0-9]\s*error\|[0-9]\s*info\|infos.f90\|information\|xhist, info)\|zmat, info)\|--warning\|--error" \
-                    | grep -vi "pedantic-errors\|Werror\|warn errors\|diag-error-limit\|colour=error\|rounding error\|constraint violation\|default" \
+                    | grep -i "starts\|warning\|error\|info\|abort\|invalid\|violation\|\bfault\b\|\bsegfault\b\|illegal\|fail\|questionable\|remark\|attention\|Could not resolve\|not defined\|not public entity" \
+                    | awk 'tolower($0) ~ /error termination/ || tolower($0) !~ /[0-9][[:space:]]*(warning|error|info)|information/' \
+                    | grep -vi "infos.f90\|xhist, info)\|zmat, info)\|--warning\|--error" \
+                    | grep -vi "pedantic-errors\|Werror\|warn errors\|diag-error-limit\|colour=error\|rounding error\|constraint violation" \
                     | grep -vi "warning: future releases of the clang compiler will prefer GCC installations containing libstdc" \
                     | grep -vi "is DOING NOTHING" \
                     | grep -v "^\s*- \|^\s*| \|^\s*\* \|^\s*+ \|^\s*X \|\# " \
                     )"
-                echo "$INFO" | grep -i --color "starts\|warning\|error\|info\|abort\|invalid\|violation\|fault\|illegal\|fail\|questionable\|remark\|attention\|Could not resolve\|not defined\|not public entity"
-                if echo "$INFO" | grep -iq "error\|abort\|invalid\|violation\|fault\|illegal\|fail\|Could not resolve\|not defined\|not public entity" ; then
+                echo "$INFO" | grep -i --color "starts\|warning\|error\|info\|abort\|invalid\|violation\|\bfault\b\|\bsegfault\b\|illegal\|fail\|questionable\|remark\|attention\|Could not resolve\|not defined\|not public entity"
+                if echo "$INFO" | grep -iq "error\|abort\|invalid\|violation\|\bfault\b\|\bsegfault\b\|illegal\|fail\|Could not resolve\|not defined\|not public entity" ; then
                     if [[ -f "$TEST_LOG_DIR"/"$COMP"test_"$TEST"_tst_c.log ]] ; then
                         LOGFILE="$COMP"test_"$TEST"_tst_c.log
                     else
@@ -203,7 +204,7 @@ if [[ "$TEST_ALL" == "Y" ]] ; then
 else
     for LOGFILE in "${LOGFILES[@]::${#LOGFILES[@]}-1}" ; do
         printf "\nChecking %s ...\n" "$LOGFILE"
-        bash "$CHCKTST" --error "$LOGFILE"  # Will lead to failure in case of error logged
+        bash "$CHCKTST" --error "$LOGFILE" || exit 1
         INFO="$(bash "$CHCKTST" --warning "$LOGFILE")"
         printf "%s" "$INFO"
         printf "\nDone!\n"
@@ -218,7 +219,7 @@ else
     # No pause needed for the last logfile.
     LOGFILE="${LOGFILES[-1]}"  # The last logfile; it needs Bash 4.x.
     printf "\nChecking %s ...\n" "$LOGFILE"
-    bash "$CHCKTST" --error "$LOGFILE"  # Will lead to failure in case of error logged
+    bash "$CHCKTST" --error "$LOGFILE" || exit 1
     INFO="$(bash "$CHCKTST" --warning "$LOGFILE")"
     printf "%s" "$INFO"
     printf "\nDone!\n\n"

@@ -53,7 +53,7 @@ module test_solver_mod
 !
 ! Started: September 2021
 !
-! Last Modified: Sat 14 Feb 2026 10:48:16 AM CET
+! Last Modified: Mon 28 Dec 2026 02:08:20 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -185,7 +185,7 @@ if (testdim_loc == 'big' .or. testdim_loc == 'large') then
         seed = int(sum(istr(solname)) + sum(istr(probname)) + irand * RP + n + randseed_loc)
         call setseed(seed)
         m = int(min(int(3.0_RP * rand() * real(n, RP)), 10**min(range(0), range(0_IK))), IK)
-        m = min(m, floor(real(huge(m)) / 8.0, IK) - n - 2_IK)  ! Avoid integer overflow when calculating UNIT_MEMO in PREPROC/HISTORY
+        m = min(m, floor(real(huge(m)) / 8.0, IK) - n - 2_IK)  ! Avoid overflow when calculating UNIT_MEMO in PREPROC/HISTORY
         call construct(prob, probname, n, m)
         iprint = 2_IK
         maxfun = n + int(min(1000.0_RP, real(4_IK*n, RP)) * rand(), IK)

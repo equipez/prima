@@ -39,7 +39,7 @@ module linalg_mod
 !
 ! Started: July 2020
 !
-! Last Modified: Fri 11 Sep 2026 03:07:35 PM CST
+! Last Modified: Mon 28 Dec 2026 01:38:46 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -968,10 +968,10 @@ character(len=*), parameter :: srname = 'LSQR_RDIAG'
 logical :: pivot
 integer(IK) :: i
 integer(IK) :: j
+integer(IK) :: k
 integer(IK) :: m
 integer(IK) :: n
 integer(IK) :: P(size(A, 2))
-integer(IK) :: rank
 real(RP) :: Q_loc(size(A, 1), min(size(A, 1), size(A, 2)))
 real(RP) :: Rdiag_loc(min(size(A, 1), size(A, 2)))
 real(RP) :: tol
@@ -1014,20 +1014,20 @@ if (present(Q)) then
         Rdiag_loc = [(inprod(Q_loc(:, i), A(:, i)), i=1, min(m, n))]
         !!MATLAB: Rdiag_loc = sum(Q_loc(:, 1:min(m,n)) .* A(:, 1:min(m,n)), 1); % Row vector
     end if
-    rank = min(m, n)
+    k = min(m, n)
     pivot = .false.
 else
     call qr(A, Q=Q_loc, P=P)
     Rdiag_loc = [(inprod(Q_loc(:, i), A(:, P(i))), i=1, min(m, n))]
     !!MATLAB: Rdiag_loc = sum(Q_loc(:, 1:min(m,n)) .* A(:, P(1:min(m,n))), 1); % Row vector
-    rank = maxval([0_IK, trueloc(abs(Rdiag_loc) > 0)])
+    k = maxval([0_IK, trueloc(abs(Rdiag_loc) > 0)])
     pivot = .true.
 end if
 
 x = ZERO
 y = b ! Local copy of B; B is INTENT(IN) and should not be modified.
 
-do i = rank, 1, -1
+do i = k, 1, -1
     if (pivot) then
         j = P(i)
     else
@@ -2133,9 +2133,9 @@ if (DEBUGGING) then
 end if
 end function sort_i1
 
-function sort_i2(x, dim, direction) result(y)
+function sort_i2(x, sdim, direction) result(y)
 !--------------------------------------------------------------------------------------------------!
-! This function sorts a matrix X according to DIM (1 or 2) and DIRECTION ('ascend' or 'descend').
+! This function sorts a matrix X according to SDIM (1 or 2) and DIRECTION ('ascend' or 'descend').
 !--------------------------------------------------------------------------------------------------!
 use, non_intrinsic :: debug_mod, only : assert
 use, non_intrinsic :: consts_mod, only : IK, DEBUGGING
@@ -2144,14 +2144,14 @@ implicit none
 
 ! Inputs
 integer(IK), intent(in) :: x(:, :)
-integer, intent(in), optional :: dim
+integer, intent(in), optional :: sdim
 character(len=*), intent(in), optional :: direction
 ! Outputs
 integer(IK) :: y(size(x, 1), size(x, 2))
 ! Local variables
 character(len=*), parameter :: srname = 'SORT_I2'
 character(len=:), allocatable :: direction_loc
-integer :: dim_loc
+integer :: sdim_loc
 integer(IK) :: i
 integer(IK) :: n
 
@@ -2159,9 +2159,9 @@ integer(IK) :: n
 ! Calculation starts !
 !====================!
 
-dim_loc = 1
-if (present(dim)) then
-    dim_loc = dim
+sdim_loc = 1
+if (present(sdim)) then
+    sdim_loc = sdim
 end if
 
 direction_loc = 'ascend'
@@ -2170,7 +2170,7 @@ if (present(direction)) then
 end if
 
 y = x
-if (dim_loc == 1) then
+if (sdim_loc == 1) then
     do i = 1, int(size(x, 2), IK)
         y(:, i) = sort_i1(y(:, i), direction_loc)
     end do
@@ -2186,7 +2186,7 @@ end if
 
 ! Postconditions
 if (DEBUGGING) then
-    if (dim_loc == 1) then
+    if (sdim_loc == 1) then
         n = int(size(y, 1), kind(n))
         if (direction_loc == 'ascend' .or. direction_loc == 'ASCEND') then
             call assert(all(y(1:n - 1, :) <= y(2:n, :)), 'Y is ascending along dimension 1', srname)

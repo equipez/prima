@@ -348,7 +348,7 @@ AOF := "$(shell find -L /opt/AMD -type f -name aof -exec test -x {} \; -print 2>
 #AFINC := $(shell dirname $$(dirname $(AOF) 2>/dev/null) 2>/dev/null)/include
 #AFLIB := $(shell dirname $$(dirname $(AOF) 2>/dev/null) 2>/dev/null)/lib
 #AOF := $(AOF) -I$(AFINC) -L$(AFLIB)
-DFORT := $(AOF) -Werror
+DFORT := $(AOF) -Werror -fimplicit-none
 ifeq ($(TESTDIM),small)
 	DFORT := $(DFORT) -fstack-arrays
 else
@@ -389,7 +389,7 @@ else
 	MFORT := $(MFORT) -fno-stack-arrays -mmlir -fdynamic-heap-array
     # See https://github.com/llvm/llvm-project/issues/88344
 endif
-MFORT := $(MFORT) -std=f2018 -pedantic  # As of flang 20.0, only -std=f2018 is supported
+MFORT := $(MFORT) -std=f2018 -pedantic  # As of AOMP 23.0, only -std=f2018 is supported
 ifeq ($(OSTYPE),LINUX)
 	MFORT := $(MFORT) -Wl,-z,noexecstack
 endif
@@ -432,7 +432,7 @@ else
 	FFORT := $(FFORT) -fno-stack-arrays -mmlir -fdynamic-heap-array
     # See https://github.com/llvm/llvm-project/issues/88344
 endif
-FFORT := $(FFORT) -std=f2018 -pedantic  # As of flang 20.0, only -std=f2018 is supported
+FFORT := $(FFORT) -std=f2018 -pedantic  # As of LLVM 23.1, only -std=f2018 is supported
 ifeq ($(OSTYPE),LINUX)
 	FFORT := $(FFORT) -Wl,-z,noexecstack
 endif
@@ -502,9 +502,7 @@ endif
 # -fsanitize=leak,address does not work with gdb.
 FSAN := $(shell if [[ $$(($(GFORT) -dumpversion 2>/dev/null || echo 0) | sed 's|\..*||') -gt 9 && $(OSTYPE) == 'LINUX' ]] && ! grep -iq "alpine" /etc/os-release 2>/dev/null ; then echo "-fsanitize=undefined"; else echo ""; fi)
 GFORT := $(GFORT) $(GFSTD) -fall-intrinsics -frecursive \
-	-Wall -Wextra -Wpedantic -pedantic -Wampersand -Wconversion \
-	-Wsurprising -Waliasing -Wimplicit-interface -Wimplicit-procedure -Wintrinsics-std -Wunderflow \
-	-Wuse-without-only -Wunused-parameter -Wreturn-type \
+	-Wall -Wextra -Wimplicit-interface -Wuse-without-only -Wreturn-type \
 	$(WU) \
 	$(FSAN) \
 	-fPIC -fimplicit-none -fbacktrace -fcheck=all \
@@ -536,6 +534,12 @@ gtest_i2_r16_d1_tst_c gtest_i4_r16_d1_tst_c gtest_i8_r16_d1_tst_c gtest_i2_r16_d
 gtest_i2_r16_d1_tst_c gtest_i4_r16_d1_tst_c gtest_i8_r16_d1_tst_c gtest_i2_r16_d0_tst_c gtest_i4_r16_d0_tst_c gtest_i8_r16_d0_tst_c: \
 	FCF := $(GFORT) -Wno-function-elimination -ffpe-trap=zero,invalid $(GFF)
 
+# With -stand f08, -assume recursion triggers Intel warning #7762.
+INTEL_STD := -stand f$(FS) -standard-semantics
+ifneq ($(strip $(FS)),08)
+	INTEL_STD := $(INTEL_STD) -assume recursion
+endif
+
 # Intel ifort
 # -standard-semantics: enforce the compiler to behave according to the current standard (F2018 as of June 2023).
 # See https://www.intel.com/content/www/us/en/develop/documentation/fortran-compiler-oneapi-dev-guide-and-reference/top/compiler-reference/compiler-options/compiler-option-details/language-options/standard-semantics.html
@@ -559,7 +563,7 @@ ifeq ($(TESTDIM),small)
 else
 	IFORT := $(IFORT) -auto -heap-arrays
 endif
-IFORT := $(IFORT) -standard-semantics -assume recursion
+IFORT := $(IFORT) $(INTEL_STD)
 ifeq ($(OSTYPE),LINUX)
 	IFORT := $(IFORT) -Wl,-z,noexecstack
 endif
@@ -594,7 +598,14 @@ NFORT := $(NFORT) -fpp  # As of nagfor 7.1, -fpp is needed on macOS and Windows,
 NFORT := $(NFORT) -I$(TESTSUITE_DIR)
 NFORT := $(NFORT) -colour=error:red,warn:magenta,info:cyan
 NFORT := $(NFORT) -f$(FSTD) -recursive -info -gline -u -C -C=alias -C=dangling -C=intovf -C=undefined -kind=unique \
-	-Warn=constant_coindexing -Warn=subnormal #-Warn=allocation
+	-Warn=constant_coindexing -Warn=subnormal
+# -Warn=allocation will produce a lot of warnings on automatic allocations.
+# -Warn=unkind_real_literal -Warn=double_real_literal will warn about real literals without
+#  a kind parameter or with D suffix. We do not want to see these warnings.
+# With -f2008, nagfor warns about the non-constant stop code in debug.F90.
+ifneq ($(strip $(FSTD)),2008)
+	NFORT := $(NFORT) -Error=Any_Warning
+endif
 ifeq ($(OSTYPE),LINUX)
 	NFORT := $(NFORT) -Wl,-z,noexecstack
 endif
@@ -630,7 +641,7 @@ ifeq ($(TESTDIM),small)
 else
 	VFORT := $(VFORT) -Mnostack_arrays
 endif
-VFORT := $(VFORT) -Wall -Wextra -Minform=warn -Mstandard -Mrecursive -Mchkstk -Mchkptr -traceback
+VFORT := $(VFORT) -Mstandard -Minform=inform -Mdclchk -Mrecursive -Mchkstk -Mchkptr -traceback
 #VFORT := $(VFORT) -C -Mbounds  # As of nvfortran 26.3, this will cause false-positive errors about array bounds when handling empty arrays.
 ifeq ($(OSTYPE),LINUX)
 	VFORT := $(VFORT) -Wl,-z,noexecstack
@@ -665,7 +676,7 @@ ifeq ($(TESTDIM),small)
 else
 	RFORT := $(RFORT) -fno-stack-arrays -mmlir -fdynamic-heap-array
 endif
-RFORT := $(RFORT) -std=f2018 -pedantic -Wall  # As of 21.1, only f2018 is supported.
+RFORT := $(RFORT) -Wall -Werror -fimplicit-none -pedantic -std=f2018  # As of ATfL 23.1, only f2018 is supported.
 ifeq ($(OSTYPE),LINUX)
 	RFORT := $(RFORT) -Wl,-z,noexecstack
 endif
@@ -724,7 +735,7 @@ stest_i2_r16_d1_tst_c stest_i4_r16_d1_tst_c stest_i8_r16_d1_tst_c stest_i2_r16_d
 	FCF := $(SFORT) -fnonstd $(SFF16) -ftrap=overflow,division
 
 # Intel ifx
-XFORT := "$(shell command -v ifx)"  #-stand f$(FS)
+XFORT := "$(shell command -v ifx)"
 XFORT := $(XFORT) -warn all -debug full -warn errors -traceback -debug-parameters all #-diag-error-limit 1
 # `-auto` causes all local, non-SAVEd variables to be allocated to the run-time stack.
 # `-no-heap-arrays`, which is the default for `ifort`, causes the compiler puts automatic arrays
@@ -740,7 +751,7 @@ ifeq ($(TESTDIM),small)
 else
 	XFORT := $(XFORT) -auto -heap-arrays
 endif
-XFORT := $(XFORT) -standard-semantics -assume recursion
+XFORT := $(XFORT) $(INTEL_STD)
 ifeq ($(OSTYPE),LINUX)
 	XFORT := $(XFORT) -Wl,-z,noexecstack
 endif
