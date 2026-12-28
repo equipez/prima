@@ -32,10 +32,17 @@ for i in "${!COMPILER_LIST[@]}"; do
     fi
 done
 
-# Do not make ftest if flang is provided by ARM, AMD, or AOMP; rtest, dtest, or mtest should be made instead.
-if type flang &> /dev/null && ! type flang | grep -iq '\/opt\/arm\|\/opt\/AMD\|aomp' ; then
+# A vendor flang may be a symbolic link and may precede LLVM Flang on PATH.
+while IFS= read -r FLANG_PATH; do
+    if [[ "$FLANG_PATH" -ef "$(type -P armflang)" || "$FLANG_PATH" -ef "$(type -P amdflang)" ]] ; then
+        continue
+    fi
+    if printf '%s\n' "$FLANG_PATH" "$(realpath "$FLANG_PATH")" | grep -Eiq '/opt/(arm|AMD)|aomp|/(armflang|amdflang|aof)$' ; then
+        continue
+    fi
     COMP_LIST="$COMP_LIST f"
-fi
+    break
+done < <(type -aP flang)
 # Make dtest if AOCC aof is installed.
 if [[ -n "$(find -L /opt/AMD -type f -executable -name aof -print 2>/dev/null)" ]] ; then
     COMP_LIST="$COMP_LIST d"
@@ -129,7 +136,7 @@ cd "$ROOT_DIR"/matlab/mex_gateways/tests || exit 1
 
 # Make clean (old logs in $SOLVER_LOG_DIR have been cleaned up in the above).
 printf "\nCleaning up ... "
-make cleanall."$SOLVER" > /dev/null
+make cleanall."$SOLVER" > /dev/null || exit 2
 printf "Done.\n\n"
 
 if [[ "$CLEAN" == "Y" ]] ; then
@@ -153,11 +160,14 @@ fi
 
 printf "Flags to test: %s\n\n" "$FLG_LIST"
 
+# Remember a failed make even if it produced no log or a later build succeeds.
+MAKE_STATUS=0
 for COMP in $COMP_LIST; do
     if [[ $TEST_ALL == 'Y' && $ARM32 != 'Y' ]] ; then
         for FLG in $FLG_LIST ; do
             printf "%s\t" "$FLG"
-            export FFLAGS=$FLG && make "$COMP"test."$SOLVER"
+            export FFLAGS=$FLG
+            make "$COMP"test."$SOLVER" || MAKE_STATUS=$?
         done
     else
        if [[ $COMP == 'f' || $COMP == 'v' || $COMP == 'd' || $COMP == 'x' || $ARM32 == 'Y' ]] ; then
@@ -169,7 +179,8 @@ for COMP in $COMP_LIST; do
             for FLG in $FLG_LIST ; do
                 printf "%s\t" "$FLG"
                 export FFLAGS=$FLG
-                INFO="$(make "$COMP"test_"$TEST"_tst."$SOLVER" 2>&1 \
+                MAKE_OUTPUT="$(make "$COMP"test_"$TEST"_tst."$SOLVER" 2>&1)" || MAKE_STATUS=$?
+                INFO="$(printf '%s\n' "$MAKE_OUTPUT" \
                     | grep -v "grep -v" \
                     | grep -v "binary file matches\|info, callback_fcn" \
                     | grep -i "starts\|warning\|error\|info\|abort\|invalid\|violation\|\bfault\b\|\bsegfault\b\|illegal\|fail\|questionable\|remark\|attention\|Could not resolve\|not defined\|not public entity" \
@@ -183,14 +194,17 @@ for COMP in $COMP_LIST; do
                     | grep -v "^\s*- \|^\s*| \|^\s*\* \|^\s*+ \|^\s*X \|\# " \
                     )"
                 echo "$INFO" | grep -i --color "starts\|warning\|error\|info\|abort\|invalid\|violation\|\bfault\b\|\bsegfault\b\|illegal\|fail\|questionable\|remark\|attention\|Could not resolve\|not defined\|not public entity"
-                if echo "$INFO" | grep -iq "error\|abort\|invalid\|violation\|\bfault\b\|\bsegfault\b\|illegal\|fail\|Could not resolve\|not defined\|not public entity" ; then
-                    if [[ -f "$TEST_LOG_DIR"/"$COMP"test_"$TEST"_tst.log ]] ; then
-                        LOGFILE="$COMP"test_"$TEST"_tst.log
-                    else
+                if (( MAKE_STATUS != 0 )) || echo "$INFO" | grep -iq "error\|abort\|invalid\|violation\|\bfault\b\|\bsegfault\b\|illegal\|fail\|Could not resolve\|not defined\|not public entity" ; then
+                    LOGFILE="$COMP"test_"$TEST"_tst.log
+                    if [[ ! -f "$TEST_LOG_DIR"/"$LOGFILE" && $MAKE_STATUS == 0 ]] ; then
                         LOGFILE="$COMP"test.log
                     fi
-                    mv "$TEST_LOG_DIR"/"$LOGFILE" "$SOLVER_LOG_DIR"
-                    cat "$SOLVER_LOG_DIR"/"$LOGFILE"
+                    if [[ -f "$TEST_LOG_DIR"/"$LOGFILE" ]] ; then
+                        mv "$TEST_LOG_DIR"/"$LOGFILE" "$SOLVER_LOG_DIR"
+                        cat "$SOLVER_LOG_DIR"/"$LOGFILE"
+                    else
+                        printf '%s\n' "$MAKE_OUTPUT" >&2
+                    fi
                     exit 2
                 fi
             done
@@ -203,6 +217,7 @@ done
 LOGFILES=("$SOLVER_LOG_DIR"/*test*.log)  # An array
 if [[ "$TEST_ALL" == "Y" ]] ; then
     for LOGFILE in "${LOGFILES[@]::${#LOGFILES[@]}}" ; do
+        [[ -f "$LOGFILE" ]] || continue  # A failed make may produce no log.
         printf "\nChecking %s ...\n" "$LOGFILE"
         INFO="$(bash "$CHCKTST" --warnerror "$LOGFILE")"
         printf "%s" "$INFO"
@@ -241,4 +256,4 @@ export -n TEST_DIR && unset TEST_DIR  # De-export and unset TEST_DIR
 
 export -n FFLAGS && unset FFLAGS  # De-export and unset FFLAGS
 
-exit 0
+exit "$MAKE_STATUS"

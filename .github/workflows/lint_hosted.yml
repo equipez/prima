@@ -22,12 +22,16 @@ jobs:
 
   test:
     name: Lint the Fortran code
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest, ubuntu-26.04-arm]
         linter: [flint, mlint]
         solver: [newuoa, cobyla, lincoa, bobyqa, uobyqa]
+        exclude:
+          - os: ubuntu-26.04-arm
+            linter: mlint
 
     steps:
 
@@ -94,9 +98,11 @@ jobs:
           locate '/extern/include/fintrf.h' || exit 5
 
       - name: Install AOCC
+        if: ${{ runner.arch == 'X64' }}
         run: bash .github/scripts/install_aocc
 
       - name: Install AOMP
+        if: ${{ runner.arch == 'X64' }}
         # Retry in case of failure due to transient network issues. If the installation still fails
         # after all retries, we let it fail silently and continue with the test. This is fine since
         # there are many tests with other compilers, and since the AOMP compiler is tested in
@@ -105,6 +111,7 @@ jobs:
         run: bash .github/scripts/install_aomp 3 1800 || true
 
       - name: Install gfortran
+        if: ${{ runner.arch == 'X64' }}
         uses: fortran-lang/setup-fortran@main
         id: setup-fortran
         with:
@@ -112,21 +119,32 @@ jobs:
           version: latest
 
       - name: Install Intel oneAPI
+        if: ${{ runner.arch == 'X64' }}
         run: bash .github/scripts/install_oneapi_linux.sh
 
       - name: Install g95
+        if: ${{ runner.arch == 'X64' }}
         run: bash .github/scripts/install_g95
 
       - name: Install nvfortran
+        if: ${{ runner.arch == 'X64' }}
         run: bash .github/scripts/install_nvfortran
 
       - name: Install Oracle sunf95
+        if: ${{ runner.arch == 'X64' }}
         run: bash .github/scripts/install_sunf95
 
       - name: Install Flang
         run: bash .github/scripts/install_llvm
 
+      - name: Install gfortran and Arm Flang on Arm
+        if: ${{ runner.arch == 'ARM64' }}
+        run: |
+          sudo apt install -y gfortran
+          bash .github/scripts/install_atfl
+
       - name: Conduct the test
+        if: ${{ runner.arch == 'X64' }}
         # Check the compilers before the test. We continue with the test even if some compilers
         # are not found successfully due to unsuccessful installation that were let unresolved in
         # the previous steps, e.g., installation of AOMP. This is fine since there are many tests
@@ -141,6 +159,14 @@ jobs:
           type nvfortran && nvfortran --version || true
           type sunf95 && sunf95 -V || true
           cd "$ROOT_DIR"/fortran/${{ matrix.solver }} && bash ./${{ matrix.linter }} --all
+
+      - name: Conduct the test on Arm
+        if: ${{ runner.arch == 'ARM64' }}
+        run: |
+          type gfortran && gfortran --version || true
+          type flang && flang --version || true
+          type armflang && armflang --version || true
+          cd "$ROOT_DIR"/fortran/${{ matrix.solver }} && bash ./flint --all
 
       - name: Remove the test data
         if: always()  # Always run even if the workflow is canceled manually or due to overtime.

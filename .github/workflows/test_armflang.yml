@@ -91,7 +91,7 @@ jobs:
 
       - name: Conduct the test
         run: |
-          cd "$ROOT_DIR"/fortran/${{ matrix.solver }} && bash ./flint -r && bash ./mlint -r
+          cd "$ROOT_DIR"/fortran/${{ matrix.solver }} && bash ./flint -r
           export FFLAGS=${{ matrix.fflags }}
           export TESTDIM=${{ matrix.testdim }}
           IK=i$(( 2**(1 + $(date +%-d) % 3) ))
