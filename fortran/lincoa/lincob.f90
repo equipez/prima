@@ -15,7 +15,7 @@ module lincob_mod
 !
 ! Started: February 2022
 !
-! Last Modified: Mon 28 Dec 2026 09:36:25 AM CST
+! Last Modified: Tue 29 Dec 2026 10:39:21 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -726,7 +726,6 @@ if (info == SMALL_TR_RADIUS .and. shortd .and. dnorm > TENTH * rhoend .and. nf <
     k = int(minloc(distsq, dim=1), kind(k))
     if (distsq(k) <= (TENTH * rhoend)**2) then
         f = fval(k)
-        subinfo = INFO_DFT  ! Replace the call to CHECKEXIT.
     else
         ! Evaluate the objective function at X, taking care of possible Inf/NaN values.
         call evaluate(calfun, x, f)

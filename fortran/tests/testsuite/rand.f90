@@ -6,7 +6,7 @@ module rand_mod
 !
 ! Started: September 2021
 !
-! Last Modified: Mon 28 Dec 2026 11:34:12 PM CST
+! Last Modified: Tue 29 Dec 2026 08:24:57 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -216,7 +216,7 @@ real(RP) :: x(m, n)
 real(SP) :: x_sp(m, n)
 
 ! Flang does not implement RANDOM_NUMBER for HP or BF16. Rounding from SP may give 1.
-if (precision(0.0_RP) < precision(0.0_SP)) then
+if (precision(0.0_RP) <= precision(0.0_SP)) then
     call random_number(harvest=x_sp)
     x = min(real(x_sp, RP), nearest(1.0_RP, -1.0_RP))
 else

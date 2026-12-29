@@ -8,7 +8,7 @@ module trustregion_bobyqa_mod
 !
 ! Started: February 2022
 !
-! Last Modified: Thursday, April 04, 2024 PM09:26:23
+! Last Modified: Tue 29 Dec 2026 08:11:31 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -522,8 +522,8 @@ do iter = 1, maxiter
     ! Define the grid size of the search for HANGT. Powell defined the size to be 4 if hangt_bd is
     ! nearly zero and 20 if it is nearly one, with a linear interpolation in between. We double this
     ! size, which improves the performance of BOBYQA in general according to a test on 20230827.
-    !grid_size = nint(17.0_RP * hangt_bd + 4.1_RP, kind(grid_size))  ! Powell's version
-    grid_size = 2_IK * nint(17.0_RP * hangt_bd + 4.1_RP, kind(grid_size))
+    !grid_size = nint(17.0 * real(hangt_bd) + 4.1, kind(grid_size))  ! Powell's version
+    grid_size = 2_IK * nint(17.0 * real(hangt_bd) + 4.1, kind(grid_size))
     !!MATLAB: grid_size = 2 * round(17 * hangt_bd + 4.1)
     hangt = interval_max(interval_fun_trsbox, ZERO, hangt_bd, args, grid_size)
     sdec = interval_fun_trsbox(hangt, args)
