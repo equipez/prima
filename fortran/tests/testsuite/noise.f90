@@ -174,7 +174,7 @@ function noisyfun0(x, f, noise_level, noise_type) result(noisy_f)
 ! 1. the noise is fully determined by (X, F); multiple runs with the same (X, F) return the same;
 ! 2. the noises for different (X, F) are (nearly) independent from each other.
 !--------------------------------------------------------------------------------------------------!
-use, non_intrinsic :: consts_mod, only : RP, ONE, TEN, EPS
+use, non_intrinsic :: consts_mod, only : RP, SP, ONE, TEN, EPS
 use, non_intrinsic :: infnan_mod, only : is_finite
 use, non_intrinsic :: param_mod, only : NOISE_LEVEL_DFT, NOISE_TYPE_DFT
 use, non_intrinsic :: rand_mod, only : getseed, setseed, rand
@@ -223,7 +223,8 @@ end if
 ! Fortran 7.0) or even encounter segmentation faults (Absoft 21.0).
 seedx = abs(sum(cos(x / TEN**(int(log10(abs(x) + EPS))))) / real(size(x), RP))
 seedf = abs(cos(f / TEN**(int(log10(abs(f) + EPS)))))
-seed = ceiling(real(10**range(0), RP) * seedx * seedf)
+! Use at least single precision, as 10**range(0) may overflow in half precision.
+seed = ceiling(real(10**range(0), kind(0.0_RP + 0.0_SP)) * seedx * seedf)
 seed = max(min(seed, huge(seed) - size(x)), 1)
 
 ! Define NOISY_F.

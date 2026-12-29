@@ -8,7 +8,7 @@ module consts_mod
 !
 ! Started: July 2020
 !
-! Last Modified: Thu 24 Dec 2026 09:07:51 PM CST
+! Last Modified: Mon 28 Dec 2026 10:42:05 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 !--------------------------------------------------------------------------------------------------!
@@ -80,6 +80,9 @@ public :: RP, RP_DFT, DP, SP
 #if PRIMA_HP_AVAILABLE == 1
 public :: HP
 #endif
+#if PRIMA_BF16_AVAILABLE == 1
+public :: BF16
+#endif
 #if PRIMA_QP_AVAILABLE == 1
 public :: QP
 #endif
@@ -95,6 +98,11 @@ public :: MAXFUN_DIM_DFT, MAXHISTMEM, MIN_MAXFILT, MAXFILT_DFT, IPRINT_DFT
 logical, parameter :: DEBUGGING = (PRIMA_DEBUGGING == 1)  ! Whether we are in debugging mode
 integer, parameter :: IK_DFT = kind(0)  ! Default integer kind
 integer, parameter :: RP_DFT = kind(0.0)  ! Default real kind
+
+! BF16 is not standardized in ISO_FORTRAN_ENV as of 202612, so we define it ourselves.
+#if PRIMA_BF16_AVAILABLE == 1
+integer, parameter :: BF16 = selected_real_kind(p=2, r=37)
+#endif
 
 ! Define the integer kind to be used in the Fortran code.
 #if PRIMA_INTEGER_KIND  == 0
@@ -114,6 +122,8 @@ integer, parameter :: IK = IK_DFT
 integer, parameter :: RP = RP_DFT
 #elif (PRIMA_REAL_PRECISION == 16 && PRIMA_HP_AVAILABLE == 1)
 integer, parameter :: RP = HP
+#elif (PRIMA_REAL_PRECISION == 24 && PRIMA_BF16_AVAILABLE == 1)
+integer, parameter :: RP = BF16
 #elif PRIMA_REAL_PRECISION == 32
 integer, parameter :: RP = SP
 #elif PRIMA_REAL_PRECISION == 64

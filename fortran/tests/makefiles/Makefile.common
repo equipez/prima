@@ -22,7 +22,8 @@
 # 3. The compilation flags concerning optimization / debugging can be controlled by the environment
 # variable FFLAGS, which may be set to empty, -g, -O, -Oi (i = 1, 2, 3), or -fast. If FFLAGS is
 # empty, then we will test both an optimized version (compiled with -O3) and a debugging version
-# (compiled with -g -O0); otherwise, a version indicated by FFLAGS will be tested.
+# (compiled with -g -O0, or -g -O1 for HP and BF16 with LLVM Flang). Otherwise, we will test the
+# version indicated by FFLAGS.
 #
 # 4. `-Wl,-z,noexecstack` passes the `-z noexecstack` option to the linker and tells the linker to
 # set the "stack is not executable" attribute in the output file. If executable stacks are actually
@@ -93,6 +94,9 @@ ifeq ($(FFLAGS),-fast)
 	SUFFIXG :=
 	AGGRESSIVE := 1
 endif
+
+# At -O0, LLVM Flang cannot compile some reductions (e.g., DOT_PRODUCT) for HP or BF16.
+FFLAGSG_HP_BF16 := $(subst -O0,-O1,$(FFLAGSG))
 
 # Define the compiler-dependent "fast flags", which will be used when FFLAGS is -fast.
 AFF := -O4
@@ -268,6 +272,17 @@ $(foreach TST, $(TESTS_INT_C_NO_QP), $(eval $(TST): SUBTESTS_C := \
 	$(subst _c,,$(TST))_r4_d1_tst_c $(subst _c,,$(TST))_r8_d1_tst_c \
 	$(subst _c,,$(TST))_r4_d0_tst_c $(subst _c,,$(TST))_r8_d0_tst_c \
 	))
+
+# The suffixes r2 and r3 correspond to PRIMA_REAL_PRECISION = 16 (HP) and 24 (BF16).
+# Both kinds occupy two bytes. $(1) is the test (e.g., ftest) and $(2) lists the supported suffixes.
+TESTS_C_HP_BF16 = $(foreach DBG, d1 d0, $(foreach IK, i2 i4 i8, \
+	$(foreach RP, $(sort $(2)), $(1)_$(IK)_$(RP)_$(DBG)_tst_c)))
+
+# Ask the Flang compiler $(2) to preprocess ppf.h via consts.F90. Otherwise, an unsupported
+# precision would silently fall back to SP.
+FLANG_TESTS_C_HP_BF16 = $(if $(filter $(1)%,$(MAKECMDGOALS)), $(call TESTS_C_HP_BF16,$(1),\
+	$(shell $(2) -E -dM "$(COMMON_DIR)/consts.F90" 2>/dev/null | \
+	awk '$$2 == "PRIMA_HP_AVAILABLE" && $$3 == 1 {print "r2"}; $$2 == "PRIMA_BF16_AVAILABLE" && $$3 == 1 {print "r3"}')))
 ######################################################################################
 
 .PHONY: all test test_c clean $(TESTS) $(TESTS_C) $(TESTS_INT) $(TESTS_INT_C) source_* clean*
@@ -359,6 +374,11 @@ ifeq ($(OSTYPE),LINUX)
 	DFORT := $(DFORT) -Wl,-z,noexecstack
 endif
 
+DTESTS_C_HP_BF16 := $(call FLANG_TESTS_C_HP_BF16,dtest,$(DFORT))
+$(DTESTS_C_HP_BF16): FCO := $(DFORT) $(FFLAGSO)
+$(DTESTS_C_HP_BF16): FCG := $(DFORT) $(FFLAGSG_HP_BF16)
+$(DTESTS_C_HP_BF16): FCF := $(DFORT) $(DFF)
+
 dtest_i2_r4_d1_tst_c dtest_i4_r4_d1_tst_c dtest_i8_r4_d1_tst_c dtest_i2_r4_d0_tst_c dtest_i4_r4_d0_tst_c dtest_i8_r4_d0_tst_c: \
 	FCO := $(DFORT) $(FFLAGSO)
 dtest_i2_r4_d1_tst_c dtest_i4_r4_d1_tst_c dtest_i8_r4_d1_tst_c dtest_i2_r4_d0_tst_c dtest_i4_r4_d0_tst_c dtest_i8_r4_d0_tst_c: \
@@ -393,6 +413,11 @@ MFORT := $(MFORT) -std=f2018 -pedantic  # As of AOMP 23.0, only -std=f2018 is su
 ifeq ($(OSTYPE),LINUX)
 	MFORT := $(MFORT) -Wl,-z,noexecstack
 endif
+
+MTESTS_C_HP_BF16 := $(call FLANG_TESTS_C_HP_BF16,mtest,$(MFORT))
+$(MTESTS_C_HP_BF16): FCO := $(MFORT) $(FFLAGSO)
+$(MTESTS_C_HP_BF16): FCG := $(MFORT) $(FFLAGSG_HP_BF16)
+$(MTESTS_C_HP_BF16): FCF := $(MFORT) $(MFF)
 
 mtest_i2_r4_d1_tst_c mtest_i4_r4_d1_tst_c mtest_i8_r4_d1_tst_c mtest_i2_r4_d0_tst_c mtest_i4_r4_d0_tst_c mtest_i8_r4_d0_tst_c: \
 	FCO := $(MFORT) $(FFLAGSO)
@@ -440,6 +465,11 @@ ifeq ($(OSTYPE), MAC)
 	SDKROOT := $(shell /usr/bin/xcrun --show-sdk-path -sdk macosx)
 	FFORT := $(FFORT) -lSystem -L$(SDKROOT)/usr/lib
 endif
+
+FTESTS_C_HP_BF16 := $(call FLANG_TESTS_C_HP_BF16,ftest,$(FFORT))
+$(FTESTS_C_HP_BF16): FCO := $(FFORT) $(FFLAGSO)
+$(FTESTS_C_HP_BF16): FCG := $(FFORT) $(FFLAGSG_HP_BF16)
+$(FTESTS_C_HP_BF16): FCF := $(FFORT) $(FFF)
 
 ftest_i2_r4_d1_tst_c ftest_i4_r4_d1_tst_c ftest_i8_r4_d1_tst_c ftest_i2_r4_d0_tst_c ftest_i4_r4_d0_tst_c ftest_i8_r4_d0_tst_c: \
 	FCO := $(FFORT) $(FFLAGSO)
@@ -594,6 +624,9 @@ itest_i2_r16_d1_tst_c itest_i4_r16_d1_tst_c itest_i8_r16_d1_tst_c itest_i2_r16_d
 # In massive tests, we skip the useful -mtrace option (print memory allocation trace), as its output is enormous.
 # It is necessary to use "-I$(TESTSUITE_DIR)"; otherwise, the INCLUDE lines in the test suite will not work.
 NFORT := "$(shell command -v nagfor)"
+# As in ppf.h, NAG supports HP starting with build 7201.
+NTESTS_C_HP := $(if $(filter ntest%,$(MAKECMDGOALS)), $(call TESTS_C_HP_BF16,ntest,\
+	$(shell $(NFORT) -V 2>&1 | awk '/NAG Fortran Compiler Release/ && $$NF + 0 > 7200 {print "r2"}')))
 NFORT := $(NFORT) -fpp  # As of nagfor 7.1, -fpp is needed on macOS and Windows, but not on Linux.
 NFORT := $(NFORT) -I$(TESTSUITE_DIR)
 NFORT := $(NFORT) -colour=error:red,warn:magenta,info:cyan
@@ -609,6 +642,10 @@ endif
 ifeq ($(OSTYPE),LINUX)
 	NFORT := $(NFORT) -Wl,-z,noexecstack
 endif
+
+$(NTESTS_C_HP): FCO := $(NFORT) $(FFLAGSO) -nan -ieee=full
+$(NTESTS_C_HP): FCG := $(NFORT) $(FFLAGSG) -nan -ieee=full
+$(NTESTS_C_HP): FCF := $(NFORT) -nan -ieee=full $(NFF)
 
 ntest_i2_r4_d1_tst_c ntest_i4_r4_d1_tst_c ntest_i8_r4_d1_tst_c ntest_i2_r4_d0_tst_c ntest_i4_r4_d0_tst_c ntest_i8_r4_d0_tst_c: \
 	FCO := $(NFORT) $(FFLAGSO) -nan -ieee=full
@@ -680,6 +717,11 @@ RFORT := $(RFORT) -Wall -Werror -fimplicit-none -pedantic -std=f2018  # As of AT
 ifeq ($(OSTYPE),LINUX)
 	RFORT := $(RFORT) -Wl,-z,noexecstack
 endif
+
+RTESTS_C_HP_BF16 := $(call FLANG_TESTS_C_HP_BF16,rtest,$(RFORT))
+$(RTESTS_C_HP_BF16): FCO := $(RFORT) $(FFLAGSO)
+$(RTESTS_C_HP_BF16): FCG := $(RFORT) $(FFLAGSG_HP_BF16)
+$(RTESTS_C_HP_BF16): FCF := $(RFORT) $(RFF)
 
 rtest_i2_r4_d1_tst_c rtest_i4_r4_d1_tst_c rtest_i8_r4_d1_tst_c rtest_i2_r4_d0_tst_c rtest_i4_r4_d0_tst_c rtest_i8_r4_d0_tst_c: \
 	FCO := $(RFORT) $(FFLAGSO)
@@ -823,6 +865,13 @@ endif
 
 
 ####################################################################################################
+# Add the HP and BF16 tests for each compiler and integer kind.
+SUBTESTS_C_HP_BF16 := $(DTESTS_C_HP_BF16) $(MTESTS_C_HP_BF16) $(FTESTS_C_HP_BF16) $(NTESTS_C_HP) $(RTESTS_C_HP_BF16)
+$(foreach TST, $(TESTS) $(TESTS_INT), $(eval $(TST): SUBTESTS += \
+	$(patsubst %_c,%,$(filter $(TST)_%,$(SUBTESTS_C_HP_BF16)))))
+$(foreach TST, $(TESTS_C) $(TESTS_INT_C), $(eval $(TST): SUBTESTS_C += \
+	$(filter $(subst _c,,$(TST))_%,$(SUBTESTS_C_HP_BF16))))
+
 # All the tests.
 # GNU make manual: Recursive make commands should always use the variable MAKE, not the explicit command name ‘make’.
 test:
@@ -944,6 +993,8 @@ $(TESTS_C) $(TESTS_INT_C):
 	$(eval DBG := $(shell echo $@ | sed "s/.*_d//" | sed "s/_.*//"))
 	$(eval IK := $(shell expr 8 \* $$(echo $@ | sed "s/.*_i//" | sed "s/_.*//")))
 	$(eval RP := $(shell expr 8 \* $$(echo $@ | sed "s/.*_r//" | sed "s/_.*//")))
+	$(if $(and $(filter 16 24,$(RP)),$(filter-out $(SUBTESTS_C_HP_BF16),$@)), \
+		$(error Unsupported precision for $@))
 	$(eval QPAVLB := $(shell expr $$(echo $@ | sed "s/.*_r//" | sed "s/_.*//") / 16))
 	$(eval EXTRA_FLAGS := -g -DPRIMA_DEBUGGING=$(DBG) -DPRIMA_AGGRESSIVE_OPTIONS=$(AGGRESSIVE) \
 		-DPRIMA_INTEGER_KIND=$(IK) -DPRIMA_REAL_PRECISION=$(RP) -DPRIMA_QP_AVAILABLE=$(QPAVLB) -DPRIMA_TESTDIM=\"'$(TESTDIM)'\")

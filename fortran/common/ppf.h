@@ -12,7 +12,7 @@
  * PRIMA_RELEASED           released or not: 1, 0
  * PRIMA_DEBUGGING          debug or not: 0, 1
  * PRIMA_INTEGER_KIND       the integer kind to be used: 0, 16, 32, 64
- * PRIMA_REAL_PRECISION     the real precision to be used: 64, 16, 32, 128, 0
+ * PRIMA_REAL_PRECISION     the real precision to be used: 64, 16, 24, 32, 128, 0
  * PRIMA_QP_AVAILABLE       quad precision available or not: 0, 1
  * PRIMA_MAX_HIST_MEM_MB    maximal MB memory for computation history: 300
  * PRIMA_AGGRESSIVE_OPTIONS compile the code with aggressive options: 0, 1
@@ -99,8 +99,8 @@
 
 /******************************************************************************/
 /* Which real kind to use?
- * 0 = default REAL (SINGLE PRECISION), 16 = REAL16 (half), 32 = REAL32 (single),
- * 64 = REAL64 (double), 128 = REAL128 (quadruple).
+ * 0 = default REAL (SINGLE PRECISION), 16 = REAL16 (half), 24 = bfloat16,
+ * 32 = REAL32 (single), 64 = REAL64 (double), 128 = REAL128 (quadruple).
  * Make sure that your compiler supports the selected kind.  Note the following:
  * 1. The default REAL (i.e., 0) is the single-precision REAL.
  * 2. Fortran standards guarantee that 0, 32, and 64 are supported, but not 128.
@@ -111,10 +111,15 @@
 #endif
 
 /* Is half precision available on this platform (compiler, hardware ...)? */
-/* Set PRIMA_HP_AVAILABLE to 1 and PRIMA_REAL_PRECISION to 16 if REAL16 is
+/* Set PRIMA_HP_AVAILABLE to 1 and PRIMA_REAL_PRECISION to 16 if it is
  * available and you REALLY intend to use it. DO NOT DO IT IF NOT SURE. */
 #if !defined PRIMA_HP_AVAILABLE
-#if (defined __NAG_COMPILER_BUILD && __NAG_COMPILER_BUILD > 7200)
+/* NAG build 7201+, LLVM Flang 20+, AMD AOCC flang-new (aof) 21+, and AMD */
+/* AOMP Flang 23+. */
+#if (defined __NAG_COMPILER_BUILD && __NAG_COMPILER_BUILD > 7200) || \
+    (defined __flang__ && __flang_major__ >= 20 && \
+     (!defined __AOCC__ || __flang_major__ >= 21) && \
+     (!defined __amdflang__ || __flang_major__ >= 23))
 #define PRIMA_HP_AVAILABLE 1
 #else
 #define PRIMA_HP_AVAILABLE 0
@@ -122,7 +127,27 @@
 #endif
 
 /* Revise PRIMA_REAL_PRECISION according to PRIMA_HP_AVAILABLE . */
-#if PRIMA_HP_AVAILABLE != 1 && PRIMA_REAL_PRECISION < 32
+#if PRIMA_HP_AVAILABLE != 1 && PRIMA_REAL_PRECISION == 16
+#undef PRIMA_REAL_PRECISION
+#define PRIMA_REAL_PRECISION 32
+#endif
+
+/* Is bfloat16 available on this platform (compiler, hardware ...)? */
+/* Set PRIMA_BF16_AVAILABLE to 1 and PRIMA_REAL_PRECISION to 24 if it is
+ * available and you REALLY intend to use it. DO NOT DO IT IF NOT SURE. */
+#if !defined PRIMA_BF16_AVAILABLE
+/* LLVM Flang 20+, AMD AOCC flang-new (aof) 21+, and AMD AOMP Flang 23+. */
+#if (defined __flang__ && __flang_major__ >= 20 && \
+    (!defined __AOCC__ || __flang_major__ >= 21) && \
+    (!defined __amdflang__ || __flang_major__ >= 23))
+#define PRIMA_BF16_AVAILABLE 1
+#else
+#define PRIMA_BF16_AVAILABLE 0
+#endif
+#endif
+
+/* Revise PRIMA_REAL_PRECISION according to PRIMA_BF16_AVAILABLE . */
+#if PRIMA_BF16_AVAILABLE != 1 && PRIMA_REAL_PRECISION == 24
 #undef PRIMA_REAL_PRECISION
 #define PRIMA_REAL_PRECISION 32
 #endif

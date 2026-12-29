@@ -6,7 +6,8 @@ module infnan_mod
 !
 ! N.B.:
 !
-! 1. We implement all the procedures for single, double, and quadruple precisions (when available).
+! 1. We implement all the procedures for half, bfloat16, single, double, and quadruple precisions
+! (when available).
 ! When we interface the Fortran code with other languages (e.g., MATLAB), the procedures may be
 ! invoked in both the Fortran code and the gateway (e.g., MEX gateway), which may use different real
 ! precisions (e.g., the Fortran code may use single, but the MEX gateway uses double by default).
@@ -84,6 +85,13 @@ interface is_nan
 end interface is_nan
 #endif
 
+#if PRIMA_BF16_AVAILABLE == 1
+
+interface is_nan
+    module procedure is_nan_bf16
+end interface is_nan
+#endif
+
 #if PRIMA_QP_AVAILABLE == 1
 interface is_nan
     module procedure is_nan_qp
@@ -130,6 +138,22 @@ logical :: y
 y = ((.not. is_finite(x)) .and. (.not. is_inf(x)))
 y = ((.not. is_inf(x)) .and. (.not. (x <= huge_value(x) .and. x >= -huge_value(x)))) .or. y
 end function is_nan_hp
+
+#endif
+
+
+#if PRIMA_BF16_AVAILABLE == 1
+
+pure elemental function is_nan_bf16(x) result(y)
+use, non_intrinsic :: consts_mod, only : BF16
+implicit none
+real(BF16), intent(in) :: x
+logical :: y
+!y = ((.not. (x <= huge_value(x) .and. x >= -huge_value(x)))) .and. (.not. abs(x) > huge_value(x))
+!y = (.not. is_finite(x) .and. .not. (abs(x) > huge_value(x))) .or. y
+y = ((.not. is_finite(x)) .and. (.not. is_inf(x)))
+y = ((.not. is_inf(x)) .and. (.not. (x <= huge_value(x) .and. x >= -huge_value(x)))) .or. y
+end function is_nan_bf16
 
 #endif
 

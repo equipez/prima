@@ -23,8 +23,8 @@ CLEAN="N"
 # Decide the list of tests to make.
 # N.B.: () defines an array
 # sunf95 is case sensitive. Put it as the first.
-COMPILER_LIST=(sunf95 gfortran amdflang nagfor g95 ifort nvfortran ifx)
-CLIST=(s g m n 9 i v x)
+COMPILER_LIST=(sunf95 gfortran amdflang nagfor g95 ifort nvfortran ifx armflang)
+CLIST=(s g m n 9 i v x r)
 COMP_LIST=""
 for i in "${!COMPILER_LIST[@]}"; do
     if type "${COMPILER_LIST[$i]}" &> /dev/null ; then
@@ -43,8 +43,8 @@ while IFS= read -r FLANG_PATH; do
     COMP_LIST="$COMP_LIST f"
     break
 done < <(type -aP flang)
-# Make dtest if AOCC aof is installed.
-if [[ -n "$(find -L /opt/AMD -type f -executable -name aof -print 2>/dev/null)" ]] ; then
+# Make dtest if AOCC aof is installed. aof may not be detected by `type`, no idea why. So we use `find` instead.
+if [[ -n "$(find -L /opt/AMD -type f -name aof -exec test -x {} \; -print 2>/dev/null)" ]] ; then
     COMP_LIST="$COMP_LIST d"
 fi
 
@@ -86,6 +86,9 @@ while [[ -n "$1" ]]; do
             ;;
         -x|--ifx)
             COMP_LIST=" x"
+            ;;
+        -r|--armflang)
+            COMP_LIST=" r"
             ;;
         *)
             printf "Usage: mlint [--compiler_name [--all]] or mlint -c|--clean\n"
@@ -170,7 +173,9 @@ for COMP in $COMP_LIST; do
             make "$COMP"test."$SOLVER" || MAKE_STATUS=$?
         done
     else
-       if [[ $COMP == 'f' || $COMP == 'v' || $COMP == 'd' || $COMP == 'x' || $ARM32 == 'Y' ]] ; then
+        if [[ $COMP == 'f' || $COMP == 'm' || $COMP == 'd' ]] ; then
+            TESTS="i2_r2_d1 i4_r3_d1 i8_r4_d0"
+        elif [[ $COMP == 'v' || $COMP == 'r' || $ARM32 == 'Y' ]] ; then
             TESTS="i2_r4_d1 i8_r4_d0"
         else
             TESTS="i2_r16_d1 i8_r4_d0"

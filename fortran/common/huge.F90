@@ -29,6 +29,15 @@ end interface huge_value
 #endif
 
 
+#if PRIMA_BF16_AVAILABLE == 1
+
+interface huge_value
+    module procedure huge_value_bf16
+end interface huge_value
+
+#endif
+
+
 #if PRIMA_QP_AVAILABLE == 1
 
 interface huge_value
@@ -65,6 +74,16 @@ real(HP), intent(in) :: x
 real(HP) :: y
 y = huge(x)
 end function huge_value_hp
+#endif
+
+#if PRIMA_BF16_AVAILABLE == 1
+pure elemental function huge_value_bf16(x) result(y)
+use, non_intrinsic :: consts_mod, only : BF16
+implicit none
+real(BF16), intent(in) :: x
+real(BF16) :: y
+y = huge(x)
+end function huge_value_bf16
 #endif
 
 #if PRIMA_QP_AVAILABLE == 1

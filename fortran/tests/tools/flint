@@ -22,6 +22,7 @@ for i in "${!COMPILER_LIST[@]}"; do
         COMP_LIST="$COMP_LIST ${CLIST[$i]}"
     fi
 done
+
 # A vendor flang may be a symbolic link and may precede LLVM Flang on PATH.
 while IFS= read -r FLANG_PATH; do
     if [[ "$FLANG_PATH" -ef "$(type -P armflang)" || "$FLANG_PATH" -ef "$(type -P amdflang)" ]] ; then
@@ -163,7 +164,9 @@ for COMP in $COMP_LIST; do
             make "$COMP"test_c."$SOLVER" || MAKE_STATUS=$?
         done
     else
-        if [[ $COMP == 'f' || $COMP == 'v' || $COMP == 'd' || $COMP == 'r' || $ARM32 == 'Y' ]] ; then
+        if [[ $COMP == 'f' || $COMP == 'm' || $COMP == 'd' ]] ; then
+            TESTS="i2_r2_d1 i4_r3_d1 i8_r4_d0"
+        elif [[ $COMP == 'v' || $COMP == 'r' || $ARM32 == 'Y' ]] ; then
             TESTS="i2_r4_d1 i8_r4_d0"
         else
             TESTS="i2_r16_d1 i8_r4_d0"

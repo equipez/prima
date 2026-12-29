@@ -6,7 +6,7 @@ module rand_mod
 !
 ! Started: September 2021
 !
-! Last Modified: Tue 19 Aug 2025 02:44:38 AM CST
+! Last Modified: Mon 28 Dec 2026 11:34:12 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -169,38 +169,59 @@ function rand0() result(x)
 !--------------------------------------------------------------------------------------------------!
 ! This function sets X to a random number sampled from U([0, 1)).
 !--------------------------------------------------------------------------------------------------!
-use, non_intrinsic :: consts_mod, only : RP
+use, non_intrinsic :: consts_mod, only : RP, SP
 implicit none
 
 real(RP) :: x
+real(SP) :: x_sp
 
-call random_number(harvest=x)
+! Flang does not implement RANDOM_NUMBER for HP or BF16. Rounding from SP may give 1.
+if (precision(0.0_RP) < precision(0.0_SP)) then
+    call random_number(harvest=x_sp)
+    x = min(real(x_sp, RP), nearest(1.0_RP, -1.0_RP))
+else
+    call random_number(harvest=x)
+end if
 end function rand0
 
 function rand1(n) result(x)
 !--------------------------------------------------------------------------------------------------!
 ! This function sets X to an N-dimensional random vector with entries iid sampled from U([0, 1)).
 !--------------------------------------------------------------------------------------------------!
-use, non_intrinsic :: consts_mod, only : RP, IK
+use, non_intrinsic :: consts_mod, only : RP, SP, IK
 implicit none
 
 integer(IK), intent(in) :: n
 real(RP) :: x(n)
+real(SP) :: x_sp(n)
 
-call random_number(harvest=x)
+! Flang does not implement RANDOM_NUMBER for HP or BF16. Rounding from SP may give 1.
+if (precision(0.0_RP) < precision(0.0_SP)) then
+    call random_number(harvest=x_sp)
+    x = min(real(x_sp, RP), nearest(1.0_RP, -1.0_RP))
+else
+    call random_number(harvest=x)
+end if
 end function
 
 function rand2(m, n) result(x)
 !--------------------------------------------------------------------------------------------------!
 ! This function sets X to an MxN random matrix with entries iid sampled from U([0, 1)).
 !--------------------------------------------------------------------------------------------------!
-use, non_intrinsic :: consts_mod, only : RP, IK
+use, non_intrinsic :: consts_mod, only : RP, SP, IK
 implicit none
 
 integer(IK), intent(in) :: m, n
 real(RP) :: x(m, n)
+real(SP) :: x_sp(m, n)
 
-call random_number(harvest=x)
+! Flang does not implement RANDOM_NUMBER for HP or BF16. Rounding from SP may give 1.
+if (precision(0.0_RP) < precision(0.0_SP)) then
+    call random_number(harvest=x_sp)
+    x = min(real(x_sp, RP), nearest(1.0_RP, -1.0_RP))
+else
+    call random_number(harvest=x)
+end if
 end function
 
 

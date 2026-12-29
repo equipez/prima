@@ -55,6 +55,27 @@ end interface is_inf
 #endif
 
 
+#if PRIMA_BF16_AVAILABLE == 1
+
+interface is_finite
+    module procedure is_finite_bf16
+end interface is_finite
+
+interface is_posinf
+    module procedure is_posinf_bf16
+end interface is_posinf
+
+interface is_neginf
+    module procedure is_neginf_bf16
+end interface is_neginf
+
+interface is_inf
+    module procedure is_inf_bf16
+end interface is_inf
+
+#endif
+
+
 #if PRIMA_QP_AVAILABLE == 1
 
 interface is_finite
@@ -177,6 +198,43 @@ real(HP), intent(in) :: x
 logical :: y
 y = (abs(x) > huge_value(x))
 end function is_inf_hp
+
+#endif
+
+
+#if PRIMA_BF16_AVAILABLE == 1
+
+pure elemental function is_finite_bf16(x) result(y)
+use, non_intrinsic :: consts_mod, only : BF16
+implicit none
+real(BF16), intent(in) :: x
+logical :: y
+y = (x <= huge_value(x) .and. x >= -huge_value(x))
+end function is_finite_bf16
+
+pure elemental function is_posinf_bf16(x) result(y)
+use, non_intrinsic :: consts_mod, only : BF16
+implicit none
+real(BF16), intent(in) :: x
+logical :: y
+y = (abs(x) > huge_value(x)) .and. (x > 0)
+end function is_posinf_bf16
+
+pure elemental function is_neginf_bf16(x) result(y)
+use, non_intrinsic :: consts_mod, only : BF16
+implicit none
+real(BF16), intent(in) :: x
+logical :: y
+y = (abs(x) > huge_value(x)) .and. (x < 0)
+end function is_neginf_bf16
+
+pure elemental function is_inf_bf16(x) result(y)
+use, non_intrinsic :: consts_mod, only : BF16
+implicit none
+real(BF16), intent(in) :: x
+logical :: y
+y = (abs(x) > huge_value(x))
+end function is_inf_bf16
 
 #endif
 

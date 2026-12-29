@@ -8,11 +8,12 @@
 # m: AOMP flang
 # n: NAG nagfor
 # i: Intel ifort
+# r: Arm flang (based on LLVM Flang)
 # s: Oracle sunf95
 # v: NVIDIA nvfortran
 # x: Intel ifx
 #
-# The following tests are available, where C = 9, d, f, g, m, n, i, s, v, x, and N = 2, 4, 8:
+# The following tests are available, where C = 9, d, f, g, m, n, i, r, s, v, x, and N = 2, 4, 8:
 # Ctest: test with compiler C
 # Ctest_iN: test with compiler C and integer kind INT(N*8)
 #
@@ -58,6 +59,9 @@ TEST_DIR := $(TEST_SOLVER_DIR)/..
 # Default options for all the compilers.
 FFLAGS1 := -O3 -I$(TEST_SOLVER_DIR)
 FFLAGS2 := -g -O0 -I$(TEST_SOLVER_DIR)
+
+# At -O0, LLVM Flang cannot compile some reductions (e.g., DOT_PRODUCT) for HP or BF16.
+FFLAGS2_HP_BF16 := $(subst -O0,-O1,$(FFLAGS2))
 
 # Log file stamp.
 RANDNUM := $(shell awk 'BEGIN{srand();printf("%d", 65536*rand())}')
@@ -113,7 +117,7 @@ CHCKTST := $(TOOLS_DIR)/checktest
 # Decide whether to test QP, i.e., REAL128.
 # Flang and nvfortran do not support REAL128;
 TESTS_QP = gtest mtest ntest itest stest 9test xtest
-TESTS_NO_QP = dtest ftest vtest
+TESTS_NO_QP = dtest ftest rtest vtest
 TESTS = $(TESTS_QP) $(TESTS_NO_QP)
 # When listing the tests, we first put the ones that are more likely to raise errors.
 $(foreach TST, $(TESTS_QP), $(eval $(TST): SUBTESTS := \
@@ -145,6 +149,7 @@ TESTS_INT_QP = gtest_i2 gtest_i4 gtest_i8 \
 			   xtest_i2 xtest_i4 xtest_i8
 TESTS_INT_NO_QP = dtest_i2 dtest_i4 dtest_i8 \
 				  ftest_i2 ftest_i4 ftest_i8 \
+				  rtest_i2 rtest_i4 rtest_i8 \
 				  vtest_i2 vtest_i4 vtest_i8
 TESTS_INT = $(TESTS_INT_QP) $(TESTS_INT_NO_QP)
 $(foreach TST, $(TESTS_INT_QP), $(eval $(TST): SUBTESTS := \
@@ -156,6 +161,16 @@ $(foreach TST, $(TESTS_INT_NO_QP), $(eval $(TST): SUBTESTS := \
 	$(TST)_r4_d0_tst $(TST)_r8_d0_tst \
 	))
 
+# The suffixes r2 and r3 correspond to PRIMA_REAL_PRECISION = 16 (HP) and 24 (BF16).
+# Both kinds occupy two bytes. $(1) is the test (e.g., ftest) and $(2) lists the supported suffixes.
+TESTS_HP_BF16 = $(foreach DBG, d1 d0, $(foreach IK, i2 i4 i8, \
+	$(foreach RP, $(sort $(2)), $(1)_$(IK)_$(RP)_$(DBG)_tst)))
+
+# Ask the Flang compiler $(2) to preprocess ppf.h via consts.F90. Otherwise, an unsupported
+# precision would silently fall back to SP.
+FLANG_TESTS_HP_BF16 = $(if $(filter $(1)%,$(MAKECMDGOALS)), $(call TESTS_HP_BF16,$(1),\
+	$(shell $(2) -E -dM "$(COMMON_DIR)/consts.F90" 2>/dev/null | \
+	awk '$$2 == "PRIMA_HP_AVAILABLE" && $$3 == 1 {print "r2"}; $$2 == "PRIMA_BF16_AVAILABLE" && $$3 == 1 {print "r3"}')))
 ######################################################################################
 
 .PHONY: all test clean $(TESTS) $(TESTS_INT) source_* clean*
@@ -212,6 +227,10 @@ AOF := "$(shell find -L /opt/AMD -type f -name aof -exec test -x {} \; -print 2>
 AOF := $(AOF)
 DFORT := $(AOF) -std=f2018 -pedantic
 
+DTESTS_HP_BF16 := $(call FLANG_TESTS_HP_BF16,dtest,$(DFORT))
+$(DTESTS_HP_BF16): FC1 := $(DFORT) $(FFLAGS1)
+$(DTESTS_HP_BF16): FC2 := $(DFORT) $(FFLAGS2_HP_BF16)
+
 dtest_i2_r4_d1_tst dtest_i4_r4_d1_tst dtest_i8_r4_d1_tst dtest_i2_r4_d0_tst dtest_i4_r4_d0_tst dtest_i8_r4_d0_tst: \
 	FC1 := $(DFORT) $(FFLAGS1)
 dtest_i2_r4_d1_tst dtest_i4_r4_d1_tst dtest_i8_r4_d1_tst dtest_i2_r4_d0_tst dtest_i4_r4_d0_tst dtest_i8_r4_d0_tst: \
@@ -230,6 +249,10 @@ dtest_i2_r16_d1_tst dtest_i4_r16_d1_tst dtest_i8_r16_d1_tst dtest_i2_r16_d0_tst 
 # AMD AOMP Flang
 MFORT := $(shell command -v amdflang)
 MFORT := $(MFORT) -fimplicit-none -Werror
+
+MTESTS_HP_BF16 := $(call FLANG_TESTS_HP_BF16,mtest,$(MFORT))
+$(MTESTS_HP_BF16): FC1 := $(MFORT) $(FFLAGS1)
+$(MTESTS_HP_BF16): FC2 := $(MFORT) $(FFLAGS2_HP_BF16)
 
 mtest_i2_r4_d1_tst mtest_i4_r4_d1_tst mtest_i8_r4_d1_tst mtest_i2_r4_d0_tst mtest_i4_r4_d0_tst mtest_i8_r4_d0_tst: \
 	FC1 := $(MFORT) $(FFLAGS1)
@@ -253,6 +276,10 @@ FFORT := $(shell find -L /usr/lib/llvm* /opt/homebrew /usr/local/opt /usr/local/
 FFORT := $(FFORT) -fimplicit-none -Werror
 # -std or -pedantic does not work due to the non-standard code in the MEX API provided by MathWorks
 #FFORT := $(FFORT) -std=f2018 -pedantic
+
+FTESTS_HP_BF16 := $(call FLANG_TESTS_HP_BF16,ftest,$(FFORT))
+$(FTESTS_HP_BF16): FC1 := $(FFORT) $(FFLAGS1)
+$(FTESTS_HP_BF16): FC2 := $(FFORT) $(FFLAGS2_HP_BF16)
 
 ftest_i2_r4_d1_tst ftest_i4_r4_d1_tst ftest_i8_r4_d1_tst ftest_i2_r4_d0_tst ftest_i4_r4_d0_tst ftest_i8_r4_d0_tst: \
 	FC1 := $(FFORT) $(FFLAGS1)
@@ -334,12 +361,18 @@ itest_i2_r16_d1_tst itest_i4_r16_d1_tst itest_i8_r16_d1_tst itest_i2_r16_d0_tst 
 # In massive tests, we skip the useful -mtrace option (print memory allocation trace), as its output is enormous.
 # It is necessary to use "-I $(TESTSUITE_DIR)"; otherwise, the INCLUDE lines in the test suite will not work.
 NFORT := $(shell command -v nagfor)
+# As in ppf.h, NAG supports HP starting with build 7201.
+NTESTS_HP := $(if $(filter ntest%,$(MAKECMDGOALS)), $(call TESTS_HP_BF16,ntest,\
+	$(shell $(NFORT) -V 2>&1 | awk '/NAG Fortran Compiler Release/ && $$NF + 0 > 7200 {print "r2"}')))
 NFORT := $(NFORT) -colour=error:red,warn:magenta,info:cyan
 NFORT := $(NFORT) -f$(FSTD) -info -gline -u -C -C=alias -C=dangling -C=intovf -kind=unique \
 	-Warn=constant_coindexing -Warn=subnormal #-Warn=allocation
 # 20211221: for the moment, -C=undefined may cause SEGFAULT in SAFEALLOC due to a bug of nagfor; has been reported to NAG.
 #NFORT := $(NFORT) -f$(FSTD) -info -gline -u -C -C=alias -C=dangling -C=intovf -C=undefined -kind=unique \
 	-Warn=constant_coindexing -Warn=subnormal #-Warn=allocation
+
+$(NTESTS_HP): FC1 := $(NFORT) $(FFLAGS1) -nan -ieee=full
+$(NTESTS_HP): FC2 := $(NFORT) $(FFLAGS2) -nan -ieee=full
 
 ntest_i2_r4_d1_tst ntest_i4_r4_d1_tst ntest_i8_r4_d1_tst ntest_i2_r4_d0_tst ntest_i4_r4_d0_tst ntest_i8_r4_d0_tst: \
 	FC1 := $(NFORT) $(FFLAGS1) -nan -ieee=full
@@ -355,6 +388,24 @@ ntest_i2_r16_d1_tst ntest_i4_r16_d1_tst ntest_i8_r16_d1_tst ntest_i2_r16_d0_tst 
 	FC1 := $(NFORT) $(FFLAGS1) -nan -ieee=stop
 ntest_i2_r16_d1_tst ntest_i4_r16_d1_tst ntest_i8_r16_d1_tst ntest_i2_r16_d0_tst ntest_i4_r16_d0_tst ntest_i8_r16_d0_tst: \
 	FC2 := $(NFORT) $(FFLAGS2) -nan -ieee=stop
+
+# Arm Flang
+RFORT := $(shell command -v armflang)
+RFORT := $(RFORT) -fimplicit-none -Werror
+
+RTESTS_HP_BF16 := $(call FLANG_TESTS_HP_BF16,rtest,$(RFORT))
+$(RTESTS_HP_BF16): FC1 := $(RFORT) $(FFLAGS1)
+$(RTESTS_HP_BF16): FC2 := $(RFORT) $(FFLAGS2_HP_BF16)
+
+rtest_i2_r4_d1_tst rtest_i4_r4_d1_tst rtest_i8_r4_d1_tst rtest_i2_r4_d0_tst rtest_i4_r4_d0_tst rtest_i8_r4_d0_tst: \
+	FC1 := $(RFORT) $(FFLAGS1)
+rtest_i2_r4_d1_tst rtest_i4_r4_d1_tst rtest_i8_r4_d1_tst rtest_i2_r4_d0_tst rtest_i4_r4_d0_tst rtest_i8_r4_d0_tst: \
+	FC2 := $(RFORT) $(FFLAGS2)
+
+rtest_i2_r8_d1_tst rtest_i4_r8_d1_tst rtest_i8_r8_d1_tst rtest_i2_r8_d0_tst rtest_i4_r8_d0_tst rtest_i8_r8_d0_tst: \
+	FC1 := $(RFORT) $(FFLAGS1)
+rtest_i2_r8_d1_tst rtest_i4_r8_d1_tst rtest_i8_r8_d1_tst rtest_i2_r8_d0_tst rtest_i4_r8_d0_tst rtest_i8_r8_d0_tst: \
+	FC2 := $(RFORT) $(FFLAGS2)
 
 # NVIDIA nvfortran
 VFORT := $(shell command -v nvfortran)
@@ -439,6 +490,10 @@ xtest_i2_r16_d1_tst xtest_i4_r16_d1_tst xtest_i8_r16_d1_tst xtest_i2_r16_d0_tst 
 	FC2 := $(9FORT) $(FFLAGS2)
 
 ####################################################################################################
+# Add the HP and BF16 tests for each compiler and integer kind.
+SUBTESTS_HP_BF16 := $(DTESTS_HP_BF16) $(MTESTS_HP_BF16) $(FTESTS_HP_BF16) $(NTESTS_HP) $(RTESTS_HP_BF16)
+$(foreach TST, $(TESTS) $(TESTS_INT), $(eval $(TST): SUBTESTS += $(filter $(TST)_%,$(SUBTESTS_HP_BF16))))
+
 # All the tests.
 # GNU make manual: Recursive make commands should always use the variable MAKE, not the explicit
 # command name `make`.
@@ -473,6 +528,8 @@ $(TESTS) $(TESTS_INT):
 	$(eval DBG := $(shell echo $@ | sed "s/.*_d//" | sed "s/_.*//"))
 	$(eval IK := $(shell expr 8 \* $$(echo $@ | sed "s/.*_i//" | sed "s/_.*//")))
 	$(eval RP := $(shell expr 8 \* $$(echo $@ | sed "s/.*_r//" | sed "s/_.*//")))
+	$(if $(and $(FINTRFH),$(filter 16 24,$(RP)),$(filter-out $(SUBTESTS_HP_BF16),$@)), \
+		$(error Unsupported precision for $@))
 	$(eval QPAVLB := $(shell expr $$(echo $@ | sed "s/.*_r//" | sed "s/_.*//") / 16))
 	$(eval EXTRA_FLAGS := -DPRIMA_DEBUGGING=$(DBG) -DPRIMA_INTEGER_KIND=$(IK) -DPRIMA_REAL_PRECISION=$(RP) -DPRIMA_QP_AVAILABLE=$(QPAVLB))
 	$(eval FC := $(shell cut -d' ' -f1 <<< "$(FC1)"))
