@@ -20,7 +20,26 @@ run-name: ${{ github.event_name == 'workflow_dispatch' && format('Manual run {0}
 
 jobs:
 
+  fintrf:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up MATLAB
+        id: set-up-matlab
+        uses: matlab-actions/setup-matlab@v3.0.1
+        with:
+          release: latest
+          cache: false
+
+      - name: Upload fintrf.h
+        uses: actions/upload-artifact@v7
+        with:
+          name: fintrf
+          path: ${{ steps.set-up-matlab.outputs.matlabroot }}/extern/include/fintrf.h
+          if-no-files-found: error
+          retention-days: 1
+
   test:
+    needs: fintrf
     name: Run armflang tests
     runs-on: ${{ matrix.os }}
     strategy:
@@ -71,6 +90,17 @@ jobs:
       - name: Miscellaneous setup
         run: bash .github/scripts/misc_setup
 
+      - name: Download fintrf.h
+        uses: actions/download-artifact@v8
+        with:
+          name: fintrf
+          path: ~/extern/include/  # mlint will use `locate /extern/include/fintrf.h` to find fintrf
+
+      - name: Make fintrf.h visible to mlint
+        run: |
+          sudo apt install plocate -y && sudo updatedb
+          locate '/extern/include/fintrf.h' || exit 5
+
       - name: Install Arm Toolchain for Linux
         run: bash .github/scripts/install_atfl
 
@@ -91,7 +121,7 @@ jobs:
 
       - name: Conduct the test
         run: |
-          cd "$ROOT_DIR"/fortran/${{ matrix.solver }} && bash ./flint -r
+          cd "$ROOT_DIR"/fortran/${{ matrix.solver }} && bash ./flint -r && ./mlint -r
           export FFLAGS=${{ matrix.fflags }}
           export TESTDIM=${{ matrix.testdim }}
           IK=i$(( 2**(1 + $(date +%-d) % 3) ))
