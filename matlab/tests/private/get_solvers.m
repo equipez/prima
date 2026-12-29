@@ -8,8 +8,6 @@ function spaths = get_solvers(solvers, test_dir, options)
 % SOLVER_archiva, the version of SOLVER in the "norma" directory under `dev_arch`, which is equivalent
 % to the latest archiva version of SOLVER.
 
-spaths = cell(1, length(solvers));
-
 % We allow `solvers` to be the name of a particular solver.
 if isa(solvers, 'char') || isa(solvers, 'string')
     solvers = {solvers};
@@ -93,6 +91,7 @@ end
 % The same for _default, _half, _single, and _quadruple.
 [solvers, ind] = unique(regexprep(solvers, '(_classical|_default|_half|_single|_quadruple)', ''));
 mexopts = mexopts(ind);
+spaths = cell(1, length(solvers));
 
 % Compile the solvers.
 exception = [];
@@ -129,6 +128,11 @@ try
         cd(solver_dir);
         fprintf('\nDirectory changed to: %s\n', pwd());
 
+        % Revise the test copy of setup.m to add matlab/interfaces to the MATLAB path
+        % without saving the path.
+        rep_str('setup.m', 'path_saved = add_save_path(interfaces, package_name);', ...
+            'addpath(interfaces); path_saved = true;');
+        rep_str('setup.m', 'add_save_path(interfaces, package_name);', 'addpath(interfaces);');
 
         if compile_flag  % Compilation requested.
 
@@ -172,4 +176,11 @@ cd(olddir);
 if ~isempty(exception)
     path(oldpath);
     rethrow(exception);
+end
+
+% Give the solvers under test precedence on every worker. Otherwise, paths added by
+% startup.m on the workers may take precedence over the paths set above, causing the
+% workers to use different copies of the solvers.
+if ~options.sequential && ~options.reload
+    fetchOutputs(parfevalOnAll(@addpath, 0, spaths{:}));
 end
