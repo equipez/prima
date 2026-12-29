@@ -39,7 +39,7 @@ module linalg_mod
 !
 ! Started: July 2020
 !
-! Last Modified: Tue 29 Dec 2026 10:27:25 PM CST
+! Last Modified: Tue 29 Dec 2026 10:45:43 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -2497,7 +2497,7 @@ real(RP) :: x(max(n, 0_IK))
 character(len=*), parameter :: srname = 'LINSPACE_R'
 integer(IK) :: i
 integer(IK) :: nm
-real(DP) :: x_dp(max(n, 0_IK))
+real(DP) :: x_dp(size(x))
 real(DP) :: xstart_dp
 real(DP) :: xstop_dp
 real(DP) :: xunit_dp
