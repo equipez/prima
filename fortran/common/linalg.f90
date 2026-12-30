@@ -39,7 +39,7 @@ module linalg_mod
 !
 ! Started: July 2020
 !
-! Last Modified: Wed 30 Dec 2026 12:28:00 PM CST
+! Last Modified: Wed 30 Dec 2026 12:46:17 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -2503,6 +2503,11 @@ real(DP) :: xstop_dp
 real(DP) :: xunit_dp
 real(RP) :: xunit
 
+! Preconditions
+if (DEBUGGING) then
+    call assert(n >= 0, 'N >= 0', srname)
+end if
+
 !====================!
 ! Calculation starts !
 !====================!
@@ -2552,6 +2557,12 @@ else
     x(n) = xstop
 end if
 
+if (xstart <= xstop) then
+    x = min(max(x, xstart), xstop)
+else
+    x = max(min(x, xstart), xstop)
+end if
+
 !====================!
 !  Calculation ends  !
 !====================!
@@ -2559,6 +2570,13 @@ end if
 ! Postconditions
 if (DEBUGGING) then
     call assert(size(x) == max(n, 0_IK), 'SIZE(X) == MAX(N, 0)', srname)
+    call assert(all(x >= min(xstart, xstop) .and. x <= max(xstart, xstop)), &
+        & 'MIN(XSTART, XSTOP) <= X <= MAX(XSTART, XSTOP)', srname)
+    if (n > 1) then
+        call assert(x(1) <= xstart .and. x(1) >= xstart .and. x(n) <= xstop .and. x(n) >= xstop, &
+            & 'X(1) == XSTART and X(N) == XSTOP', srname)
+        call assert(all(x(2:n) - x(1:n - 1) >= 0 .or. all(x(2:n) - x(1:n - 1) <= 0)), 'X is monotonic', srname)
+    end if
 end if
 end function linspace_r
 
@@ -2584,6 +2602,11 @@ integer(IK) :: nm
 integer(IK) :: step
 logical :: integer_step
 logical :: overflow
+
+! Preconditions
+if (DEBUGGING) then
+    call assert(n >= 0, 'N >= 0', srname)
+end if
 
 !====================!
 ! Calculation starts !
@@ -2617,8 +2640,14 @@ else
     else
         x = nint(linspace_r(real(xstart, RP), real(xstop, RP), n), IK)  ! Rounded to the closest integer.
     end if
+
     x(1) = xstart
     x(n) = xstop
+    if (xstart <= xstop) then
+        x = min(max(x, xstart), xstop)
+    else
+        x = max(min(x, xstart), xstop)
+    end if
 end if
 
 !====================!
@@ -2628,6 +2657,12 @@ end if
 ! Postconditions
 if (DEBUGGING) then
     call assert(size(x) == max(n, 0_IK), 'SIZE(X) == MAX(N, 0)', srname)
+    call assert(all(x >= min(xstart, xstop) .and. x <= max(xstart, xstop)), &
+        & 'MIN(XSTART, XSTOP) <= X <= MAX(XSTART, XSTOP)', srname)
+    if (n > 1) then
+        call assert(x(1) == xstart .and. x(n) == xstop, 'X(1) == XSTART and X(N) == XSTOP', srname)
+        call assert(all(x(2:n) - x(1:n - 1) >= 0 .or. all(x(2:n) - x(1:n - 1) <= 0)), 'X is monotonic', srname)
+    end if
 end if
 end function linspace_i
 
