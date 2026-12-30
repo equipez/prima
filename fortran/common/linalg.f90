@@ -39,7 +39,7 @@ module linalg_mod
 !
 ! Started: July 2020
 !
-! Last Modified: Wed 30 Dec 2026 10:32:29 AM CST
+! Last Modified: Wed 30 Dec 2026 11:40:48 AM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -2481,7 +2481,7 @@ end function maximum2
 function linspace_r(xstart, xstop, n) result(x)
 !--------------------------------------------------------------------------------------------------!
 ! Similar to the function `linspace` in MATLAB and Python, this function generates N evenly spaced
-! numbers, the space between the consecutive points being (XSTOP-XSTART)/(N-1).
+! numbers, the space between the consecutive points being (XSTOP-XSTART)/(N-1) subject to rounding.
 !--------------------------------------------------------------------------------------------------!
 use, non_intrinsic :: consts_mod, only : RP, DP, IK, ZERO, DEBUGGING
 use, non_intrinsic :: debug_mod, only : assert
@@ -2520,6 +2520,8 @@ xstop_dp = huge(0.0_DP)
 
 if (n == 1 .or. (xstart <= xstop .and. xstop <= xstart)) then
     x = xstop
+elseif (n == 2) then
+    x = [xstart, xstop]
 elseif (abs(xstart) <= abs(xstop) .and. abs(xstop) <= abs(xstart)) then
     if (precision(0.0_RP) <= precision(0.0_DP) .and. range(0.0_RP) <= range(0.0_DP)) then
         xstop_dp = real(xstop, DP)
@@ -2533,6 +2535,8 @@ elseif (abs(xstart) <= abs(xstop) .and. abs(xstop) <= abs(xstart)) then
     if (modulo(nm, 2_IK) == 0) then
         x(1_IK + nm / 2_IK) = ZERO
     end if
+    x(1) = xstart
+    x(n) = xstop
 else
     if (precision(0.0_RP) <= precision(0.0_DP) .and. range(0.0_RP) <= range(0.0_DP)) then
         xstart_dp = real(xstart, DP)
@@ -2544,9 +2548,6 @@ else
         xunit = (xstop - xstart) / real(nm, RP)
         x = xstart + xunit * real([(i, i=0, nm)], RP)
     end if
-end if
-
-if (n >= 1) then ! Indeed, N < 1 cannot happen due to the quick return when N <= 0.
     x(1) = xstart
     x(n) = xstop
 end if
@@ -2563,7 +2564,8 @@ end function linspace_r
 
 function linspace_i(xstart, xstop, n) result(x)
 !--------------------------------------------------------------------------------------------------!
-! This function returns INT(LINSPACE_R(REAL(XSTART, RP), REAL(XSTOP, RP), N), IK).
+! Similar to the function `linspace` in MATLAB and Python, this function generates N evenly spaced
+! numbers, the space between the consecutive points being (XSTOP-XSTART)/(N-1) subject to rounding.
 !--------------------------------------------------------------------------------------------------!
 use, non_intrinsic :: consts_mod, only : RP, IK, DEBUGGING
 use, non_intrinsic :: debug_mod, only : assert
@@ -2577,12 +2579,39 @@ integer(IK), intent(in) :: n
 integer(IK) :: x(max(n, 0_IK))
 ! Local variables
 character(len=*), parameter :: srname = 'LINSPACE_I'
+integer(IK) :: i
+integer(IK) :: nm
+integer(IK) :: step
+logical :: integer_step
 
 !====================!
 ! Calculation starts !
 !====================!
 
-x = nint(linspace_r(real(xstart, RP), real(xstop, RP), n), IK)  ! Rounded to the closest integer.
+if (n <= 0) then ! Quick return when N <= 0.
+    return
+end if
+
+nm = n - 1_IK
+
+if (n == 1 .or. (xstart == xstop)) then
+    x = xstop
+elseif (n == 2) then
+    x = [xstart, xstop]
+else
+    integer_step = .false.
+    if ((xstart < 0 .and. xstop < 0) .or. (xstart >= 0 .and. xstop >= 0)) then  ! Same sign to avoid overflow.
+        integer_step = (modulo(xstop - xstart, nm) == 0)
+    end if
+    if (integer_step) then
+        step = (xstop - xstart) / nm
+        x = [(xstart + i * step, i=0_IK, nm)]  ! Implied do-loop.
+    else
+        x = nint(linspace_r(real(xstart, RP), real(xstop, RP), n), IK)  ! Rounded to the closest integer.
+    end if
+    x(1) = xstart
+    x(n) = xstop
+end if
 
 !====================!
 !  Calculation ends  !
