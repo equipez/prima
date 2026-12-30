@@ -2563,7 +2563,8 @@ end function linspace_r
 
 function linspace_i(xstart, xstop, n) result(x)
 !--------------------------------------------------------------------------------------------------!
-! This function returns INT(LINSPACE_R(REAL(XSTART, RP), REAL(XSTOP, RP), N), IK).
+! Generate exact integer progressions for nonnegative endpoints when possible; otherwise round the
+! real linspace.
 !--------------------------------------------------------------------------------------------------!
 use, non_intrinsic :: consts_mod, only : RP, IK, DEBUGGING
 use, non_intrinsic :: debug_mod, only : assert
@@ -2577,12 +2578,23 @@ integer(IK), intent(in) :: n
 integer(IK) :: x(max(n, 0_IK))
 ! Local variables
 character(len=*), parameter :: srname = 'LINSPACE_I'
+integer(IK) :: i, step
+logical :: integer_step
 
 !====================!
 ! Calculation starts !
 !====================!
 
-x = nint(linspace_r(real(xstart, RP), real(xstop, RP), n), IK)  ! Rounded to the closest integer.
+integer_step = .false.
+if (n > 1 .and. min(xstart, xstop) >= 0) then
+    integer_step = modulo(xstop - xstart, n - 1_IK) == 0
+end if
+if (integer_step) then
+    step = (xstop - xstart) / (n - 1_IK)
+    x = [(xstart + i * step, i=0_IK, n - 1_IK)]
+else
+    x = nint(linspace_r(real(xstart, RP), real(xstop, RP), n), IK)  ! Rounded to the closest integer.
+end if
 
 !====================!
 !  Calculation ends  !
