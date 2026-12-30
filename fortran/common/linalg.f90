@@ -39,7 +39,7 @@ module linalg_mod
 !
 ! Started: July 2020
 !
-! Last Modified: Wed 30 Dec 2026 10:06:46 AM CST
+! Last Modified: Wed 30 Dec 2026 10:32:29 AM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -2521,7 +2521,7 @@ xstop_dp = huge(0.0_DP)
 if (n == 1 .or. (xstart <= xstop .and. xstop <= xstart)) then
     x = xstop
 elseif (abs(xstart) <= abs(xstop) .and. abs(xstop) <= abs(xstart)) then
-    if (precision(0.0_RP) <= precision(0.0_DP) && range(0.0_RP) <= range(0.0_DP)) then
+    if (precision(0.0_RP) <= precision(0.0_DP) .and. range(0.0_RP) <= range(0.0_DP)) then
         xstop_dp = real(xstop, DP)
         xunit_dp = xstop_dp / real(nm, DP)
         x_dp = xunit_dp * real([(i, i=-nm, nm, 2_IK)], DP)
@@ -2534,7 +2534,7 @@ elseif (abs(xstart) <= abs(xstop) .and. abs(xstop) <= abs(xstart)) then
         x(1_IK + nm / 2_IK) = ZERO
     end if
 else
-    if (precision(0.0_RP) <= precision(0.0_DP) && range(0.0_RP) <= range(0.0_DP)) then
+    if (precision(0.0_RP) <= precision(0.0_DP) .and. range(0.0_RP) <= range(0.0_DP)) then
         xstart_dp = real(xstart, DP)
         xstop_dp = real(xstop, DP)
         xunit_dp = (xstop_dp - xstart_dp) / real(nm, DP)
