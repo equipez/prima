@@ -13,11 +13,32 @@ program test
 #define PRIMA_TESTDIM 'small'
 #endif
 
+use, non_intrinsic :: consts_mod, only : IK
 use, non_intrinsic :: datetime_mod, only : year, week
+use, non_intrinsic :: debug_mod, only : validate
+use, non_intrinsic :: linalg_mod, only : falseloc, linspace, trueloc
 use, non_intrinsic :: test_solver_mod, only : test_solver
 implicit none
 
 integer :: seed
+integer(IK), parameter :: nindex = 4097_IK
+integer(IK) :: i
+logical :: mask(nindex)
+
+mask = modulo([(i, i=1_IK, nindex)], 2_IK) == 0
+call validate(all(linspace(1_IK, nindex, nindex) == [(i, i=1_IK, nindex)]), 'integer linspace', 'TEST')
+call validate(all(linspace(2_IK, 2_IK * nindex, nindex) == [(2_IK * i, i=1_IK, nindex)]), &
+    'integer linspace with stride 2', 'TEST')
+call validate(all(linspace(nindex, 1_IK, nindex) == [(i, i=nindex, 1_IK, -1_IK)]), &
+    'descending integer linspace', 'TEST')
+call validate(all(linspace(huge(0_IK) - 2_IK, huge(0_IK), 3_IK) == &
+    [huge(0_IK) - 2_IK, huge(0_IK) - 1_IK, huge(0_IK)]), 'large integer linspace', 'TEST')
+call validate(all(linspace(1_IK, 2_IK, 4_IK) == [1_IK, 1_IK, 2_IK, 2_IK]), 'rounded linspace', 'TEST')
+call validate(all(linspace(1_IK, 2_IK, 1_IK) == [2_IK]), 'singleton linspace', 'TEST')
+call validate(size(linspace(1_IK, 2_IK, 0_IK)) == 0, 'empty linspace', 'TEST')
+call validate(all(trueloc(mask) == [(i, i=2_IK, nindex, 2_IK)]), 'trueloc', 'TEST')
+call validate(all(falseloc(mask) == [(i, i=1_IK, nindex, 2_IK)]), 'falseloc', 'TEST')
+call validate(size(trueloc(.false. .and. mask)) == 0, 'empty trueloc', 'TEST')
 
 ! SEED is the random seed for the tests.
 ! The default value of SEED below is altered weekly to test the solvers as much as possible.
