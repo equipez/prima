@@ -39,7 +39,7 @@ module linalg_mod
 !
 ! Started: July 2020
 !
-! Last Modified: Wed 30 Dec 2026 11:40:48 AM CST
+! Last Modified: Wed 30 Dec 2026 12:28:00 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -2583,6 +2583,7 @@ integer(IK) :: i
 integer(IK) :: nm
 integer(IK) :: step
 logical :: integer_step
+logical :: overflow
 
 !====================!
 ! Calculation starts !
@@ -2599,10 +2600,17 @@ if (n == 1 .or. (xstart == xstop)) then
 elseif (n == 2) then
     x = [xstart, xstop]
 else
+    if (xstart <= 0) then
+        overflow = (xstop > huge(0_IK) + xstart)
+    else
+        overflow = (xstop < -huge(0_IK) + xstart)
+    end if
+
     integer_step = .false.
-    if ((xstart < 0 .and. xstop < 0) .or. (xstart >= 0 .and. xstop >= 0)) then  ! Same sign to avoid overflow.
+    if (.not. overflow) then
         integer_step = (modulo(xstop - xstart, nm) == 0)
     end if
+
     if (integer_step) then
         step = (xstop - xstart) / nm
         x = [(xstart + i * step, i=0_IK, nm)]  ! Implied do-loop.
