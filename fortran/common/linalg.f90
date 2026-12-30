@@ -39,7 +39,7 @@ module linalg_mod
 !
 ! Started: July 2020
 !
-! Last Modified: Tue 29 Dec 2026 10:45:43 PM CST
+! Last Modified: Wed 30 Dec 2026 10:06:46 AM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -2513,15 +2513,16 @@ end if
 
 nm = n - 1_IK
 
-! If the precision of RP is no more than that of DP, we will use double precision to calculate X_DP
-! and then convert it back to RP. This is to avoid over/underflow.
-xstart_dp = real(xstart, DP)
-xstop_dp = real(xstop, DP)
+! If the precision and range of RP are not more than those of DP, we will use double precision to
+! calculate X_DP and then convert it to RP. This is to avoid over/underflow and damaging rounding.
+xstart_dp = -huge(0.0_DP)
+xstop_dp = huge(0.0_DP)
 
 if (n == 1 .or. (xstart <= xstop .and. xstop <= xstart)) then
     x = xstop
 elseif (abs(xstart) <= abs(xstop) .and. abs(xstop) <= abs(xstart)) then
-    if (precision(0.0_RP) <= precision(0.0_DP)) then
+    if (precision(0.0_RP) <= precision(0.0_DP) && range(0.0_RP) <= range(0.0_DP)) then
+        xstop_dp = real(xstop, DP)
         xunit_dp = xstop_dp / real(nm, DP)
         x_dp = xunit_dp * real([(i, i=-nm, nm, 2_IK)], DP)
         x = real(x_dp, RP)
@@ -2533,7 +2534,9 @@ elseif (abs(xstart) <= abs(xstop) .and. abs(xstop) <= abs(xstart)) then
         x(1_IK + nm / 2_IK) = ZERO
     end if
 else
-    if (precision(0.0_RP) <= precision(0.0_DP)) then
+    if (precision(0.0_RP) <= precision(0.0_DP) && range(0.0_RP) <= range(0.0_DP)) then
+        xstart_dp = real(xstart, DP)
+        xstop_dp = real(xstop, DP)
         xunit_dp = (xstop_dp - xstart_dp) / real(nm, DP)
         x_dp = xstart_dp + xunit_dp * real([(i, i=0, nm)], DP)
         x = real(x_dp, RP)
